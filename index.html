@@ -1,0 +1,4250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ARCANE ACADEMY - Magic School</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>🔮</text></svg>">
+</head>
+<body>
+
+<!-- Login Screen -->
+<div id="login-screen">
+  <div class="particles" id="login-particles"></div>
+  <div class="title">ARCANE ACADEMY</div>
+  <div class="subtitle">Magic School Simulator</div>
+  <div class="jh-badge">[ JH GAMES ]</div>
+  <input id="login-user" type="text" placeholder="username" maxlength="20">
+  <input id="login-pin" type="password" placeholder="pin (4-8 digits)" inputmode="numeric" maxlength="8">
+  <div class="btn-row">
+    <button id="btn-login">LOG IN</button>
+    <button id="btn-signup">SIGN UP</button>
+  </div>
+  <button id="btn-guest" class="guest-btn">PLAY AS GUEST</button>
+  <div id="login-msg"></div>
+  <div style="font-size:9px;color:#5a4a7a;margin-top:12px">Your JH Games account works across all games</div>
+  <div class="footer">Created by JH Games</div>
+</div>
+
+<!-- Game Canvas -->
+<canvas id="game-canvas"></canvas>
+
+<!-- HUD Top -->
+<div id="hud" style="display:none">
+  <div id="hud-top">
+    <div class="stat"><span class="label">Name:</span><span class="value" id="hud-name">—</span></div>
+    <div class="stat"><span class="label">Lv:</span><span class="value" id="hud-level">1</span></div>
+    <div class="xp-bar-wrap"><div class="xp-bar-fill" id="hud-xp-bar" style="width:0%"></div></div>
+    <div class="stat" id="hud-house-wrap"><span class="house-badge" id="hud-house">—</span></div>
+    <div class="stat"><span class="label">Gold:</span><span class="value" id="hud-gold" style="color:#ffd700">0</span></div>
+    <div class="spacer"></div>
+    <div id="day-time">Day 1 — Morning</div>
+  </div>
+</div>
+
+<!-- HUD Bottom -->
+<div id="hud-bottom" style="display:none">
+  <div id="hud-bottom-bar">
+    <div class="bars-group">
+      <div class="bar-item-v bar-hp"><div class="bar-label">HP</div><div class="bar-wrap"><div class="bar-fill" id="bar-hp" style="width:100%"></div></div><div class="bar-text" id="bar-hp-text">100/100</div></div>
+      <div class="bar-item-v bar-mp"><div class="bar-label">MP</div><div class="bar-wrap"><div class="bar-fill" id="bar-mp" style="width:100%"></div></div><div class="bar-text" id="bar-mp-text">50/50</div></div>
+      <div class="bar-item-v bar-energy"><div class="bar-label">Energy</div><div class="bar-wrap"><div class="bar-fill" id="bar-energy" style="width:100%"></div></div><div class="bar-text" id="bar-energy-text">100/100</div></div>
+    </div>
+    <div id="spell-hotbar"></div>
+    <div class="bars-group" style="gap:8px">
+      <button class="btn btn-sm" onclick="togglePanel('inventory')">🎒 Inv</button>
+      <button class="btn btn-sm" onclick="togglePanel('spellbook')">📖 Spells</button>
+      <button class="btn btn-sm" onclick="togglePanel('quests')">📜 Quests</button>
+      <button class="btn btn-sm" onclick="togglePanel('map-panel')">🗺️ Map</button>
+      <button class="btn btn-sm" onclick="saveGame()" style="background:#2a6630">💾 Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Interaction Prompt -->
+<div id="interact-prompt">Press E to interact</div>
+
+<!-- Minimap -->
+<canvas id="minimap" width="140" height="120" style="display:none"></canvas>
+
+<!-- Quest Tracker -->
+<div id="quest-tracker"><div class="qt-title">Quest</div><div class="qt-obj"></div></div>
+
+<!-- Dialog Box -->
+<div id="dialog-box">
+  <div class="npc-name" id="dialog-name"></div>
+  <div class="dialog-text" id="dialog-text"></div>
+  <div class="dialog-options" id="dialog-options"></div>
+</div>
+
+<!-- Duel Panel -->
+<div id="duel-panel"></div>
+
+<!-- CHARACTER CREATION -->
+<div class="game-panel center-panel" id="panel-charcreate">
+  <div class="panel-header"><h2>Create Your Wizard</h2><span></span></div>
+  <div class="panel-body" id="charcreate-body"></div>
+</div>
+
+<!-- SCHEDULE PANEL -->
+<div class="game-panel center-panel" id="panel-schedule">
+  <div class="panel-header"><h2>Choose Activity</h2><span class="panel-close" onclick="closePanel('schedule')">✕</span></div>
+  <div class="panel-body" id="schedule-body"></div>
+</div>
+
+<!-- CLASS PANEL -->
+<div class="game-panel center-panel" id="panel-class">
+  <div class="panel-header"><h2 id="class-title">Class</h2><span class="panel-close" onclick="closePanel('class');endActivity()">✕</span></div>
+  <div class="panel-body" id="class-body"></div>
+</div>
+
+<!-- INVENTORY PANEL -->
+<div class="game-panel right-panel" id="panel-inventory">
+  <div class="panel-header"><h2>Inventory</h2><span class="panel-close" onclick="closePanel('inventory')">✕</span></div>
+  <div class="panel-body" id="inventory-body"></div>
+</div>
+
+<!-- SPELLBOOK PANEL -->
+<div class="game-panel right-panel" id="panel-spellbook">
+  <div class="panel-header"><h2>Spellbook</h2><span class="panel-close" onclick="closePanel('spellbook')">✕</span></div>
+  <div class="panel-body" id="spellbook-body"></div>
+</div>
+
+<!-- QUESTS PANEL -->
+<div class="game-panel right-panel" id="panel-quests">
+  <div class="panel-header"><h2>Quest Log</h2><span class="panel-close" onclick="closePanel('quests')">✕</span></div>
+  <div class="panel-body" id="quests-body"></div>
+</div>
+
+<!-- MAP PANEL -->
+<div class="game-panel center-panel" id="panel-map-panel">
+  <div class="panel-header"><h2>Academy Map</h2><span class="panel-close" onclick="closePanel('map-panel')">✕</span></div>
+  <div class="panel-body" id="map-panel-body"><canvas id="fullmap-canvas" width="600" height="500" style="width:100%;border-radius:4px"></canvas></div>
+</div>
+
+<!-- SHOP PANEL -->
+<div class="game-panel center-panel" id="panel-shop">
+  <div class="panel-header"><h2>Artifact Vault</h2><span class="panel-close" onclick="closePanel('shop')">✕</span></div>
+  <div class="panel-body" id="shop-body"></div>
+</div>
+
+<!-- POTION BREWING PANEL -->
+<div class="game-panel center-panel" id="panel-brewing">
+  <div class="panel-header"><h2>Potion Brewing</h2><span class="panel-close" onclick="closePanel('brewing');endActivity()">✕</span></div>
+  <div class="panel-body" id="brewing-body"></div>
+</div>
+
+<!-- STATS PANEL -->
+<div class="game-panel right-panel" id="panel-stats">
+  <div class="panel-header"><h2>Character Stats</h2><span class="panel-close" onclick="closePanel('stats')">✕</span></div>
+  <div class="panel-body" id="stats-body"></div>
+</div>
+
+<!-- HOUSE PANEL -->
+<div class="game-panel right-panel" id="panel-house">
+  <div class="panel-header"><h2>House Rankings</h2><span class="panel-close" onclick="closePanel('house')">✕</span></div>
+  <div class="panel-body" id="house-body"></div>
+</div>
+
+<!-- Admin Panel -->
+<div id="admin-panel">
+  <h2>⚡ ADMIN PANEL ⚡</h2>
+  <button class="admin-btn" onclick="adminAction('maxStats')">Max All Stats</button>
+  <button class="admin-btn" onclick="adminAction('gold')">Give 9999 Gold</button>
+  <button class="admin-btn" onclick="adminAction('allSpells')">Learn All Spells</button>
+  <button class="admin-btn" onclick="adminAction('maxLevel')">Max Level (50)</button>
+  <button class="admin-btn" onclick="adminAction('completeQuest')">Complete Current Quest</button>
+  <button class="admin-btn" onclick="adminAction('fullInventory')">Full Inventory</button>
+  <button class="admin-btn" onclick="adminAction('godMode')">Toggle God Mode</button>
+  <button class="admin-btn" onclick="adminAction('skipDay')">Skip to Next Day</button>
+  <button class="admin-btn" onclick="adminAction('unlockTower')">Unlock Forbidden Tower</button>
+  <button class="admin-btn" onclick="adminAction('reset')">Reset Game</button>
+  <button class="admin-btn" onclick="document.getElementById('admin-panel').style.display='none'">Close</button>
+</div>
+
+<!-- Notification container -->
+<div id="notif-container"></div>
+
+<!-- Footer -->
+<div style="position:fixed;bottom:2px;left:50%;transform:translateX(-50%);z-index:50;font-size:9px;color:#5a4a7a;pointer-events:none">Created by JH Games</div>
+
+<script>
+// ============================================================
+// ARCANE ACADEMY — Magic School Simulator
+// Created by JH Games
+// ============================================================
+
+const LOGIN_API = 'https://throne-guard-sync.jayhwang0503.workers.dev';
+let cloudUser = null;
+
+// ===== GAME STATE =====
+const STATE = {
+  created: false,
+  name: '',
+  house: '',
+  level: 1,
+  xp: 0,
+  xpToNext: 100,
+  gold: 50,
+  hp: 100, maxHp: 100,
+  mp: 50, maxMp: 50,
+  energy: 100, maxEnergy: 100,
+  stats: { intelligence: 10, wisdom: 10, charisma: 10, power: 10, luck: 5 },
+  statPoints: 0,
+  day: 1,
+  period: 0, // 0=morning,1=afternoon,2=evening,3=night
+  spellsLearned: [],
+  spellCooldowns: {},
+  hotbar: [null,null,null,null,null],
+  inventory: [],
+  equipment: { wand: null, robe: null, amulet: null, ring: null },
+  questChapter: 0,
+  questsCompleted: [],
+  sideQuests: [],
+  activeSideQuest: null,
+  relationships: {},
+  housePoints: { Pyros:0, Aquara:0, Terran:0, Zephyr:0, Woofies:0 },
+  schoolMastery: { elemental:0, darkarts:0, potion:0, enchantment:0, divination:0, arcane:0 },
+  recipesKnown: ['health_potion','mana_potion'],
+  secretsFound: [],
+  towerUnlocked: false,
+  darkWizardDefeated: false,
+  godMode: false,
+  adminVisible: false,
+  playerX: 30, playerY: 25,
+  totalDuelsWon: 0,
+  totalDuelsLost: 0,
+  npcTalkedToday: {},
+  classAttendedToday: {},
+  currentActivity: null,
+};
+
+// ===== CONSTANTS =====
+const TILE = 32;
+const MAP_W = 60, MAP_H = 50;
+const PERIODS = ['Morning','Afternoon','Evening','Night'];
+const RANKS = ['Apprentice','Student','Adept','Master','Archmage'];
+
+function getRank(lv) { if(lv<=10) return RANKS[0]; if(lv<=20) return RANKS[1]; if(lv<=30) return RANKS[2]; if(lv<=40) return RANKS[3]; return RANKS[4]; }
+function xpForLevel(lv) { return Math.floor(100 * Math.pow(1.15, lv-1)); }
+
+// ===== HOUSES =====
+const HOUSES = {
+  Pyros: { color:'#ff4422', element:'Fire', bonus:'+20% fire damage', icon:'🔥', robeColor:'#cc2200' },
+  Aquara: { color:'#2299ff', element:'Water/Ice', bonus:'+20% healing power', icon:'🌊', robeColor:'#1166cc' },
+  Terran: { color:'#33cc55', element:'Earth', bonus:'+20% defense', icon:'🌿', robeColor:'#228833' },
+  Zephyr: { color:'#ffcc00', element:'Air/Lightning', bonus:'+20% speed', icon:'⚡', robeColor:'#ccaa00' },
+  Woofies: { color:'#ff66ff', element:'ALL', bonus:'+70% EVERYTHING', icon:'🐾', robeColor:'#cc44cc', secret:true }
+};
+
+// ===== SPELLS (30+) =====
+const ALL_SPELLS = [
+  // Elemental - Fire
+  {id:'fireball',name:'Fireball',school:'elemental',element:'fire',level:1,manaCost:8,damage:15,type:'attack',desc:'Hurls a ball of fire',icon:'🔥',castTime:1},
+  {id:'flame_shield',name:'Flame Shield',school:'elemental',element:'fire',level:3,manaCost:12,damage:0,type:'defense',desc:'Shield of flames, +15 defense for 3 turns',icon:'🛡️',castTime:1,buff:{stat:'defense',val:15,dur:3}},
+  {id:'inferno',name:'Inferno',school:'elemental',element:'fire',level:8,manaCost:25,damage:30,type:'attack',desc:'Raging inferno, massive AoE damage',icon:'🌋',castTime:2},
+  {id:'fire_storm',name:'Fire Storm',school:'elemental',element:'fire',level:15,manaCost:45,damage:55,type:'attack',desc:'Ultimate fire spell - devastating storm',icon:'☄️',castTime:3},
+  // Elemental - Water
+  {id:'ice_shard',name:'Ice Shard',school:'elemental',element:'water',level:1,manaCost:8,damage:12,type:'attack',desc:'Sharp shard of ice',icon:'❄️',castTime:1},
+  {id:'frost_armor',name:'Frost Armor',school:'elemental',element:'water',level:3,manaCost:10,damage:0,type:'defense',desc:'Icy armor, +12 defense for 3 turns',icon:'🧊',castTime:1,buff:{stat:'defense',val:12,dur:3}},
+  {id:'blizzard',name:'Blizzard',school:'elemental',element:'water',level:8,manaCost:22,damage:25,type:'attack',desc:'Freezing blizzard, may slow enemy',icon:'🌨️',castTime:2},
+  {id:'tidal_wave',name:'Tidal Wave',school:'elemental',element:'water',level:15,manaCost:42,damage:50,type:'attack',desc:'Ultimate water spell - crushing wave',icon:'🌊',castTime:3},
+  // Elemental - Earth
+  {id:'rock_throw',name:'Rock Throw',school:'elemental',element:'earth',level:1,manaCost:7,damage:14,type:'attack',desc:'Launches a boulder',icon:'🪨',castTime:1},
+  {id:'stone_skin',name:'Stone Skin',school:'elemental',element:'earth',level:3,manaCost:12,damage:0,type:'defense',desc:'Skin of stone, +18 defense for 3 turns',icon:'🏔️',castTime:1,buff:{stat:'defense',val:18,dur:3}},
+  {id:'earthquake',name:'Earthquake',school:'elemental',element:'earth',level:8,manaCost:24,damage:28,type:'attack',desc:'Ground splits open, AoE damage',icon:'💥',castTime:2},
+  {id:'mountains_wrath',name:"Mountain's Wrath",school:'elemental',element:'earth',level:15,manaCost:44,damage:52,type:'attack',desc:'Ultimate earth spell - mountain falls',icon:'⛰️',castTime:3},
+  // Elemental - Air
+  {id:'wind_slash',name:'Wind Slash',school:'elemental',element:'air',level:1,manaCost:6,damage:11,type:'attack',desc:'Cutting blade of wind',icon:'💨',castTime:1},
+  {id:'gust_shield',name:'Gust Shield',school:'elemental',element:'air',level:3,manaCost:10,damage:0,type:'defense',desc:'Deflecting winds, +10 defense and dodge for 3 turns',icon:'🌀',castTime:1,buff:{stat:'defense',val:10,dur:3}},
+  {id:'tornado',name:'Tornado',school:'elemental',element:'air',level:8,manaCost:22,damage:26,type:'attack',desc:'Whirling tornado, tosses enemies',icon:'🌪️',castTime:2},
+  {id:'thunder_strike',name:'Thunder Strike',school:'elemental',element:'air',level:15,manaCost:40,damage:58,type:'attack',desc:'Ultimate air spell - lightning from above',icon:'⚡',castTime:3},
+  // Dark Arts Defense
+  {id:'magic_missile',name:'Magic Missile',school:'darkarts',element:'arcane',level:1,manaCost:5,damage:10,type:'attack',desc:'Basic arcane projectile, never misses',icon:'✨',castTime:1},
+  {id:'shield_charm',name:'Shield Charm',school:'darkarts',element:'arcane',level:2,manaCost:8,damage:0,type:'defense',desc:'Magical barrier, +12 defense for 2 turns',icon:'🔰',castTime:1,buff:{stat:'defense',val:12,dur:2}},
+  {id:'counter_spell',name:'Counter Spell',school:'darkarts',element:'arcane',level:5,manaCost:15,damage:0,type:'counter',desc:'Reflects next enemy spell',icon:'🪞',castTime:1},
+  {id:'banish',name:'Banish',school:'darkarts',element:'arcane',level:10,manaCost:20,damage:25,type:'attack',desc:'Banishes target, high damage to dark creatures',icon:'✝️',castTime:2},
+  {id:'shadow_bolt',name:'Shadow Bolt',school:'darkarts',element:'dark',level:12,manaCost:30,damage:40,type:'attack',desc:'Bolt of shadow energy, drains enemy mana',icon:'🌑',castTime:2},
+  // Enchantment
+  {id:'haste',name:'Haste',school:'enchantment',element:'arcane',level:2,manaCost:10,damage:0,type:'buff',desc:'Increases speed, +2 initiative',icon:'⏩',castTime:1,buff:{stat:'speed',val:20,dur:4}},
+  {id:'strengthen',name:'Strengthen',school:'enchantment',element:'arcane',level:3,manaCost:12,damage:0,type:'buff',desc:'Boosts power by 15 for 4 turns',icon:'💪',castTime:1,buff:{stat:'power',val:15,dur:4}},
+  {id:'weaken',name:'Weaken',school:'enchantment',element:'arcane',level:5,manaCost:14,damage:0,type:'debuff',desc:'Reduces enemy power by 10 for 3 turns',icon:'😵',castTime:1,debuff:{stat:'power',val:10,dur:3}},
+  {id:'confuse',name:'Confuse',school:'enchantment',element:'arcane',level:8,manaCost:18,damage:0,type:'debuff',desc:'Enemy may attack itself, 30% chance',icon:'😵‍💫',castTime:1},
+  {id:'charm',name:'Charm',school:'enchantment',element:'arcane',level:12,manaCost:25,damage:0,type:'debuff',desc:'Enemy skips a turn',icon:'💖',castTime:2},
+  // Divination
+  {id:'reveal',name:'Reveal',school:'divination',element:'arcane',level:2,manaCost:8,damage:0,type:'utility',desc:'Reveals hidden things in area',icon:'👁️',castTime:1},
+  {id:'foresight',name:'Foresight',school:'divination',element:'arcane',level:4,manaCost:12,damage:0,type:'buff',desc:'+30% dodge for 3 turns',icon:'🔮',castTime:1,buff:{stat:'dodge',val:30,dur:3}},
+  {id:'scry',name:'Scry',school:'divination',element:'arcane',level:7,manaCost:15,damage:0,type:'utility',desc:'Find nearby items and secrets',icon:'🔍',castTime:1},
+  {id:'fortune',name:'Fortune',school:'divination',element:'arcane',level:10,manaCost:20,damage:0,type:'buff',desc:'+10 luck for rest of day',icon:'🍀',castTime:1,buff:{stat:'luck',val:10,dur:99}},
+  // Arcane Theory (passive/boosts)
+  {id:'arcane_surge',name:'Arcane Surge',school:'arcane',element:'arcane',level:5,manaCost:20,damage:35,type:'attack',desc:'Pure arcane energy blast',icon:'💠',castTime:2},
+  {id:'mana_drain',name:'Mana Drain',school:'arcane',element:'arcane',level:8,manaCost:15,damage:10,type:'attack',desc:'Steals 15 mana from target',icon:'🫧',castTime:1},
+  {id:'arcane_barrier',name:'Arcane Barrier',school:'arcane',element:'arcane',level:12,manaCost:30,damage:0,type:'defense',desc:'Absorbs next 40 damage',icon:'🟣',castTime:2,buff:{stat:'barrier',val:40,dur:3}},
+  {id:'meteor',name:'Meteor',school:'arcane',element:'arcane',level:20,manaCost:60,damage:80,type:'attack',desc:'Calls down a meteor from the void',icon:'☄️',castTime:3},
+];
+
+// ===== POTIONS & RECIPES =====
+const RECIPES = {
+  health_potion: {name:'Health Potion',ingredients:['red_herb','crystal_dust'],effect:'Restore 50 HP',icon:'❤️',type:'heal',val:50},
+  mana_potion: {name:'Mana Potion',ingredients:['blue_moss','crystal_dust'],effect:'Restore 30 MP',icon:'💙',type:'mana',val:30},
+  strength_elixir: {name:'Strength Elixir',ingredients:['red_herb','iron_root'],effect:'+10 Power for 5 turns in combat',icon:'💪',type:'buff',stat:'power',val:10,dur:5},
+  speed_tonic: {name:'Speed Tonic',ingredients:['wind_leaf','crystal_dust'],effect:'+15 Speed for 5 turns',icon:'⚡',type:'buff',stat:'speed',val:15,dur:5},
+  luck_brew: {name:'Luck Brew',ingredients:['four_leaf','moon_dew'],effect:'+10 Luck for rest of day',icon:'🍀',type:'buff',stat:'luck',val:10,dur:99},
+  invisibility_draught: {name:'Invisibility Draught',ingredients:['shadow_essence','moon_dew'],effect:'Become invisible (skip encounters)',icon:'👻',type:'special',val:'invisible'},
+  mega_heal: {name:'Mega Health Potion',ingredients:['red_herb','red_herb','phoenix_feather'],effect:'Restore full HP',icon:'❤️‍🔥',type:'heal',val:999},
+  mana_surge: {name:'Mana Surge Potion',ingredients:['blue_moss','blue_moss','crystal_dust'],effect:'Restore full MP',icon:'💎',type:'mana',val:999},
+  fire_resistance: {name:'Fire Resistance Potion',ingredients:['red_herb','stone_bark'],effect:'Resist 50% fire damage',icon:'🛡️',type:'resist',element:'fire',val:50},
+  ice_resistance: {name:'Ice Resistance Potion',ingredients:['blue_moss','stone_bark'],effect:'Resist 50% water damage',icon:'🧊',type:'resist',element:'water',val:50},
+  antidote: {name:'Antidote',ingredients:['green_herb','crystal_dust'],effect:'Cure all debuffs',icon:'💚',type:'cure',val:0},
+  concentration_draught: {name:'Concentration Draught',ingredients:['blue_moss','four_leaf'],effect:'+15 Intelligence for day',icon:'🧠',type:'buff',stat:'intelligence',val:15,dur:99},
+  berserker_brew: {name:'Berserker Brew',ingredients:['red_herb','iron_root','shadow_essence'],effect:'+25 Power, -10 Defense for combat',icon:'🔴',type:'buff',stat:'power',val:25,dur:5},
+  phoenix_elixir: {name:'Phoenix Elixir',ingredients:['phoenix_feather','moon_dew','crystal_dust'],effect:'Auto-revive once in combat',icon:'🔥',type:'special',val:'revive'},
+  arcane_amplifier: {name:'Arcane Amplifier',ingredients:['crystal_dust','crystal_dust','moon_dew'],effect:'Next spell deals 2x damage',icon:'✨',type:'special',val:'amplify'},
+};
+
+const INGREDIENTS = [
+  {id:'red_herb',name:'Red Herb',icon:'🌿',rarity:1,price:5},
+  {id:'blue_moss',name:'Blue Moss',icon:'🪸',rarity:1,price:5},
+  {id:'green_herb',name:'Green Herb',icon:'🍀',rarity:1,price:5},
+  {id:'crystal_dust',name:'Crystal Dust',icon:'✨',rarity:1,price:8},
+  {id:'iron_root',name:'Iron Root',icon:'🪵',rarity:2,price:12},
+  {id:'wind_leaf',name:'Wind Leaf',icon:'🍃',rarity:2,price:12},
+  {id:'four_leaf',name:'Four-Leaf Clover',icon:'☘️',rarity:2,price:15},
+  {id:'stone_bark',name:'Stone Bark',icon:'🪨',rarity:2,price:12},
+  {id:'moon_dew',name:'Moon Dew',icon:'🌙',rarity:3,price:25},
+  {id:'shadow_essence',name:'Shadow Essence',icon:'🖤',rarity:3,price:30},
+  {id:'phoenix_feather',name:'Phoenix Feather',icon:'🪶',rarity:4,price:60},
+];
+
+// ===== ARTIFACTS (shop items) =====
+const ARTIFACTS = [
+  {id:'oak_wand',name:'Oak Wand',slot:'wand',price:30,stats:{power:3},desc:'+3 Power',icon:'🪄'},
+  {id:'crystal_wand',name:'Crystal Wand',slot:'wand',price:80,stats:{power:8,intelligence:3},desc:'+8 Power, +3 Int',icon:'🔮'},
+  {id:'archmage_staff',name:'Archmage Staff',slot:'wand',price:300,stats:{power:18,intelligence:8,wisdom:5},desc:'+18 Power, +8 Int, +5 Wis',icon:'⚡'},
+  {id:'apprentice_robe',name:'Apprentice Robe',slot:'robe',price:25,stats:{defense:5},desc:'+5 Defense',icon:'👘'},
+  {id:'enchanted_robe',name:'Enchanted Robe',slot:'robe',price:100,stats:{defense:12,mp:20},desc:'+12 Def, +20 Max MP',icon:'🧥'},
+  {id:'arcane_vestment',name:'Arcane Vestment',slot:'robe',price:350,stats:{defense:22,mp:50,power:5},desc:'+22 Def, +50 MP, +5 Power',icon:'👔'},
+  {id:'copper_amulet',name:'Copper Amulet',slot:'amulet',price:20,stats:{wisdom:3},desc:'+3 Wisdom',icon:'📿'},
+  {id:'sapphire_amulet',name:'Sapphire Amulet',slot:'amulet',price:90,stats:{wisdom:8,luck:3},desc:'+8 Wis, +3 Luck',icon:'💎'},
+  {id:'dragon_pendant',name:'Dragon Pendant',slot:'amulet',price:280,stats:{wisdom:15,luck:8,power:5},desc:'+15 Wis, +8 Luck, +5 Power',icon:'🐉'},
+  {id:'iron_ring',name:'Iron Ring',slot:'ring',price:15,stats:{defense:2},desc:'+2 Defense',icon:'💍'},
+  {id:'ruby_ring',name:'Ruby Ring',slot:'ring',price:70,stats:{power:5,hp:20},desc:'+5 Power, +20 Max HP',icon:'❤️'},
+  {id:'ring_of_ages',name:'Ring of Ages',slot:'ring',price:250,stats:{intelligence:10,wisdom:10,charisma:10},desc:'+10 Int, +10 Wis, +10 Cha',icon:'🌟'},
+];
+
+// ===== NPCs (15+) =====
+const NPCS = [
+  {id:'luna',name:'Luna Starweaver',house:'Aquara',personality:'kind',role:'student',x:28,y:22,schedule:{0:'courtyard',1:'elemental',2:'library',3:'dormitory'},sprite:'#4fc3f7',dialog:{
+    greet:"Hello there! Lovely day for magic, isn't it?",quest:"I lost my spell scroll in the library... could you help me find it?",friend:"You're one of the best friends I've made at the academy!"}},
+  {id:'drake',name:'Drake Emberforge',house:'Pyros',personality:'competitive',role:'student',x:32,y:22,schedule:{0:'darkarts',1:'dueling',2:'courtyard',3:'dormitory'},sprite:'#ff6644',dialog:{
+    greet:"Think you're tough? Prove it in the arena.",quest:"I need someone to spar with. Meet me at the Dueling Arena.",friend:"You know what? You're not half bad. For a non-Pyros."}},
+  {id:'ivy',name:'Ivy Thornwall',house:'Terran',personality:'studious',role:'student',x:25,y:28,schedule:{0:'potion',1:'library',2:'library',3:'dormitory'},sprite:'#66dd77',dialog:{
+    greet:"Shh, I'm studying. Oh, sorry — hello!",quest:"I need three Red Herbs for my potion experiment. Can you bring them?",friend:"Knowledge is power, and you have both!"}},
+  {id:'zara',name:'Zara Windrunner',house:'Zephyr',personality:'adventurous',role:'student',x:35,y:30,schedule:{0:'elemental',1:'courtyard',2:'exploration',3:'dormitory'},sprite:'#ffdd44',dialog:{
+    greet:"Life is boring without a little adventure!",quest:"I found a secret passage but I'm too scared to go alone. Come with me?",friend:"Best adventure buddy ever!"}},
+  {id:'marcus',name:'Marcus Blackwood',house:'Pyros',personality:'bully',role:'student',x:38,y:24,schedule:{0:'darkarts',1:'courtyard',2:'dueling',3:'dormitory'},sprite:'#cc3300',dialog:{
+    greet:"Watch where you're going, newbie.",quest:"",friend:"Maybe I was wrong about you. Maybe."}},
+  {id:'sage',name:'Professor Sage',house:'',personality:'wise',role:'teacher',x:20,y:15,schedule:{0:'elemental',1:'elemental',2:'library',3:'headmaster'},sprite:'#cc88ff',dialog:{
+    greet:"Welcome, young wizard. Ready to learn the elements?",quest:"Master all four basic elemental spells, and I shall teach you something special.",friend:"You have grown beyond what I imagined."}},
+  {id:'moira',name:'Professor Moira',house:'',personality:'strict',role:'teacher',x:40,y:15,schedule:{0:'darkarts',1:'darkarts',2:'potion',3:'headmaster'},sprite:'#8844aa',dialog:{
+    greet:"Defense against dark magic is no laughing matter.",quest:"Defeat 3 dark creatures and report back to me.",friend:"Exceptional work. Truly exceptional."}},
+  {id:'felix',name:'Professor Felix',house:'',personality:'eccentric',role:'teacher',x:15,y:35,schedule:{0:'potion',1:'potion',2:'courtyard',3:'dormitory'},sprite:'#44cc88',dialog:{
+    greet:"Bubble bubble! Come, come, let's brew something wonderful!",quest:"Brew me a perfect Strength Elixir. I'll grade your work!",friend:"My finest student at the cauldron!"}},
+  {id:'oracle',name:'Professor Oracle',house:'',personality:'mysterious',role:'teacher',x:45,y:35,schedule:{0:'divination',1:'divination',2:'library',3:'headmaster'},sprite:'#ff88cc',dialog:{
+    greet:"I foresaw your arrival... yesterday.",quest:"The stars speak of a hidden artifact. Find it in the Forbidden Tower.",friend:"Your future shines brightest of all."}},
+  {id:'aldric',name:'Headmaster Aldric',house:'',personality:'authoritative',role:'headmaster',x:30,y:8,schedule:{0:'headmaster',1:'headmaster',2:'headmaster',3:'headmaster'},sprite:'#ffd700',dialog:{
+    greet:"Ah, welcome to Arcane Academy. Great things await you here.",quest:"The academy needs your help. Dark forces are stirring...",friend:"You have become the finest wizard this academy has ever seen."}},
+  {id:'pip',name:'Pip Tinkerton',house:'Zephyr',personality:'friendly',role:'student',x:22,y:32,schedule:{0:'enchantment',1:'courtyard',2:'potion',3:'dormitory'},sprite:'#aaddff',dialog:{
+    greet:"Hi hi! Want to trade some ingredients?",quest:"I need a Moon Dew for my experiment. Trade you a Phoenix Feather for it!",friend:"Best trading partner in the whole academy!"}},
+  {id:'raven',name:'Raven Nightshade',house:'Aquara',personality:'loner',role:'student',x:42,y:28,schedule:{0:'arcane',1:'library',2:'forbidden',3:'dormitory'},sprite:'#6644aa',dialog:{
+    greet:"...what do you want?",quest:"Something dark lurks in the Forbidden Tower. I can feel it.",friend:"You're the only one who understands."}},
+  {id:'ember',name:'Ember Ashfall',house:'Pyros',personality:'cheerful',role:'student',x:26,y:26,schedule:{0:'elemental',1:'dueling',2:'courtyard',3:'dormitory'},sprite:'#ff8844',dialog:{
+    greet:"Hey! Want to see my new fire trick?",quest:"I bet I can beat you in a duel! What do you say?",friend:"We make a great team!"}},
+  {id:'flora',name:'Flora Greenleaf',house:'Terran',personality:'caring',role:'student',x:18,y:30,schedule:{0:'potion',1:'enchantment',2:'courtyard',3:'dormitory'},sprite:'#44bb66',dialog:{
+    greet:"Oh, are you hurt? I know a healing spell!",quest:"The courtyard garden needs tending. Will you help me?",friend:"Nature smiles upon our friendship!"}},
+  {id:'storm',name:'Storm Cloudbreaker',house:'Zephyr',personality:'bold',role:'student',x:40,y:32,schedule:{0:'arcane',1:'dueling',2:'dueling',3:'dormitory'},sprite:'#ddcc22',dialog:{
+    greet:"The wind speaks of great battles ahead!",quest:"There's a tournament coming up. Let's train together!",friend:"Together, we are unstoppable!"}},
+];
+
+// ===== QUESTS (10 Main Chapters) =====
+const MAIN_QUESTS = [
+  {id:1,title:'Welcome to the Academy',desc:'Explore the academy, attend your first class, and learn your first spell.',objectives:['Explore 3 rooms','Attend a class','Learn a spell'],rewards:{xp:50,gold:20,housePoints:10}},
+  {id:2,title:'The Dueling Tournament',desc:'Prove yourself in combat. Win your first duel in the arena.',objectives:['Win a duel in the arena'],rewards:{xp:100,gold:40,housePoints:15}},
+  {id:3,title:'Forbidden Knowledge',desc:'A mysterious book has been spotted in the library. Find it before it falls into the wrong hands.',objectives:['Visit the library','Find the Hidden Book'],rewards:{xp:150,gold:60,housePoints:20,spell:'counter_spell'}},
+  {id:4,title:'The Missing Student',desc:'A student has gone missing. Investigate the academy to find clues.',objectives:['Talk to 3 NPCs about the missing student','Search the courtyard','Find the hidden passage'],rewards:{xp:200,gold:80,housePoints:25}},
+  {id:5,title:'Dark Magic Rising',desc:'Dark creatures have been spotted in the academy. Defeat them to protect the students.',objectives:['Defeat 3 dark creatures'],rewards:{xp:300,gold:100,housePoints:30,spell:'shadow_bolt'}},
+  {id:6,title:"The Potion Master's Challenge",desc:'Professor Felix has set you a challenge. Brew a complex potion to earn his respect.',objectives:['Brew a Phoenix Elixir'],rewards:{xp:250,gold:120,housePoints:25}},
+  {id:7,title:'Secrets of the Tower',desc:'The Forbidden Tower is now accessible. Explore its mysteries.',objectives:['Enter the Forbidden Tower','Reach the top floor','Defeat the Tower Guardian'],rewards:{xp:400,gold:150,housePoints:35,spell:'arcane_barrier'}},
+  {id:8,title:'The Traitor',desc:'Someone inside the academy is working for the dark wizard. Find out who.',objectives:['Gather 3 clues','Confront the traitor'],rewards:{xp:350,gold:130,housePoints:30}},
+  {id:9,title:"The Dark Wizard's Attack",desc:'The dark wizard has launched an attack on the academy. Defend it!',objectives:['Defend the Grand Hall','Defeat the dark wizard\'s lieutenant'],rewards:{xp:500,gold:200,housePoints:50,spell:'meteor'}},
+  {id:10,title:'The Final Exam',desc:'The ultimate test. Duel the Archmage himself to prove you are worthy.',objectives:['Defeat Headmaster Aldric in a duel'],rewards:{xp:1000,gold:500,housePoints:100}},
+];
+
+// ===== QUIZ QUESTIONS =====
+const QUIZ_DB = {
+  elemental: [
+    {q:"What element is strong against Fire?",a:["Water","Earth","Air","Fire"],correct:0},
+    {q:"Which element represents stability and defense?",a:["Fire","Water","Earth","Air"],correct:2},
+    {q:"What happens when Fire meets Air?",a:["Nothing","Fire grows stronger","Fire extinguishes","Air freezes"],correct:1},
+    {q:"Which element is associated with healing?",a:["Fire","Water","Earth","Air"],correct:1},
+    {q:"The Tornado spell belongs to which element?",a:["Earth","Fire","Water","Air"],correct:3},
+  ],
+  darkarts: [
+    {q:"What is the primary purpose of a Shield Charm?",a:["Attack","Defense","Healing","Speed"],correct:1},
+    {q:"Counter Spell is used to...",a:["Heal allies","Reflect spells","Boost power","Summon creatures"],correct:1},
+    {q:"Shadow Bolt drains what from the enemy?",a:["HP","Energy","Mana","Gold"],correct:2},
+    {q:"What is the best defense against dark magic?",a:["Running away","Shield Charm","Ignoring it","Sleeping"],correct:1},
+    {q:"Banish is most effective against...",a:["Students","Teachers","Dark creatures","Potions"],correct:2},
+  ],
+  potion: [
+    {q:"What is the base ingredient for a Health Potion?",a:["Blue Moss","Red Herb","Crystal Dust","Iron Root"],correct:1},
+    {q:"Moon Dew is considered what rarity?",a:["Common","Uncommon","Rare","Legendary"],correct:2},
+    {q:"What must you do before adding volatile ingredients?",a:["Stir clockwise","Heat the cauldron","Add water","Say a spell"],correct:1},
+    {q:"A failed potion brew results in...",a:["Explosion","Poor quality","Nothing","Better potion"],correct:1},
+    {q:"Phoenix Feather is used in which advanced recipe?",a:["Speed Tonic","Luck Brew","Phoenix Elixir","Health Potion"],correct:2},
+  ],
+  enchantment: [
+    {q:"Haste increases which stat?",a:["Power","Defense","Speed","Luck"],correct:2},
+    {q:"What does the Weaken spell do?",a:["Boosts ally","Reduces enemy power","Heals user","Reveals secrets"],correct:1},
+    {q:"Charm causes the enemy to...",a:["Attack harder","Skip a turn","Heal you","Run away"],correct:1},
+    {q:"Enchantment spells are primarily...",a:["Damage spells","Buff/debuff spells","Healing spells","Movement spells"],correct:1},
+    {q:"Confuse has what chance of making enemies attack themselves?",a:["10%","20%","30%","50%"],correct:2},
+  ],
+  divination: [
+    {q:"Reveal is used to...",a:["Attack enemies","See hidden things","Heal allies","Brew potions"],correct:1},
+    {q:"Foresight increases what?",a:["Damage","Dodge chance","Gold earned","Mana regen"],correct:1},
+    {q:"Scry helps you find...",a:["Enemies","Items and secrets","Friends","The exit"],correct:1},
+    {q:"Fortune boosts which stat?",a:["Power","Intelligence","Wisdom","Luck"],correct:3},
+    {q:"Divination is the school of...",a:["Destruction","Foresight and knowledge","Healing","Combat"],correct:1},
+  ],
+  arcane: [
+    {q:"Arcane Theory improves all spells by...",a:["Reducing cost","Increasing power","Both","Neither"],correct:2},
+    {q:"Mana Drain steals mana and does what else?",a:["Heals user","Deals damage","Nothing","Buffs speed"],correct:1},
+    {q:"The Meteor spell requires what level?",a:["5","10","15","20"],correct:3},
+    {q:"Arcane Barrier absorbs how much damage?",a:["20","30","40","50"],correct:2},
+    {q:"Arcane energy is described as...",a:["Pure magical force","Fire variant","Dark energy","Nature magic"],correct:0},
+  ],
+};
+
+// ===== SIDE QUEST TEMPLATES =====
+const SIDE_QUEST_TEMPLATES = [
+  {title:'Herb Gathering',desc:'Collect {n} {item} from the courtyard.',type:'collect',item:'red_herb',n:3,reward:{xp:30,gold:15}},
+  {title:'Crystal Collection',desc:'Find {n} Crystal Dust for a student.',type:'collect',item:'crystal_dust',n:2,reward:{xp:35,gold:20}},
+  {title:'Duel Practice',desc:'Win {n} practice duels.',type:'duel',n:2,reward:{xp:50,gold:30,housePoints:5}},
+  {title:'Library Research',desc:'Study in the library {n} times.',type:'study',n:3,reward:{xp:40,gold:20}},
+  {title:'Potion Delivery',desc:'Brew and deliver a Health Potion to a student.',type:'brew',item:'health_potion',n:1,reward:{xp:45,gold:25}},
+  {title:'Spell Mastery',desc:'Cast {spell} successfully {n} times.',type:'cast',spell:'fireball',n:5,reward:{xp:60,gold:30,housePoints:5}},
+  {title:'Social Butterfly',desc:'Talk to {n} different NPCs today.',type:'talk',n:5,reward:{xp:30,gold:15}},
+  {title:'Ingredient Hunt',desc:'Find a rare {item} somewhere in the academy.',type:'find',item:'moon_dew',n:1,reward:{xp:50,gold:35}},
+];
+
+// ===== RANDOM EVENTS =====
+const RANDOM_EVENTS = [
+  {id:'pop_quiz',title:'Pop Quiz!',desc:'A professor springs a surprise quiz on you!',type:'quiz'},
+  {id:'mysterious_door',title:'Mysterious Door',desc:'A shimmering door appears in the corridor...',type:'explore'},
+  {id:'dark_creature',title:'Dark Creature Sighting!',desc:'A shadowy creature lurks in the hallway!',type:'combat'},
+  {id:'magical_storm',title:'Magical Storm!',desc:'A sudden magical storm sweeps through the academy!',type:'shelter'},
+  {id:'festival',title:'Academy Festival!',desc:'A surprise festival day! Special activities available.',type:'bonus'},
+  {id:'npc_help',title:'A Student Needs Help',desc:'Someone is calling for help nearby...',type:'sidequest'},
+  {id:'treasure',title:'Forgotten Treasure',desc:'You notice a loose stone in the wall...',type:'loot'},
+  {id:'inspection',title:"Headmaster's Inspection",desc:'The Headmaster is checking on all houses!',type:'check'},
+];
+
+// ===== MAP LAYOUT =====
+// 0=floor, 1=wall, 2=door, 3=water, 4=grass, 5=special floor, 6=bookshelf, 7=desk, 8=cauldron, 9=forbidden
+const MAP = [];
+const ROOMS = {};
+
+function buildMap() {
+  // Initialize with walls
+  for(let y=0;y<MAP_H;y++) { MAP[y]=[]; for(let x=0;x<MAP_W;x++) MAP[y][x]=1; }
+
+  // Helper to carve rooms
+  function carveRoom(name,rx,ry,rw,rh,tile=0) {
+    ROOMS[name]={x:rx,y:ry,w:rw,h:rh,cx:rx+Math.floor(rw/2),cy:ry+Math.floor(rh/2)};
+    for(let y=ry;y<ry+rh;y++) for(let x=rx;x<rx+rw;x++) {
+      if(y>=0&&y<MAP_H&&x>=0&&x<MAP_W) MAP[y][x]=tile;
+    }
+  }
+  function carveCorridor(x1,y1,x2,y2) {
+    let cx=x1,cy=y1;
+    while(cx!==x2){MAP[cy][cx]=0;cx+=cx<x2?1:-1;}
+    while(cy!==y2){MAP[cy][cx]=0;cy+=cy<y2?1:-1;}
+    MAP[cy][cx]=0;
+  }
+  function placeDoor(x,y){if(y>=0&&y<MAP_H&&x>=0&&x<MAP_W)MAP[y][x]=2;}
+
+  // Grand Hall (central, large)
+  carveRoom('grand_hall',22,18,16,10);
+  // Add some desks/details
+  for(let x=24;x<36;x+=3) { MAP[20][x]=7; MAP[25][x]=7; }
+
+  // Headmaster's Office (top center)
+  carveRoom('headmaster',26,5,8,6);
+  carveCorridor(30,11,30,18); placeDoor(30,11);
+
+  // Classrooms
+  carveRoom('elemental',5,5,10,8);     // Elemental Magic
+  carveRoom('darkarts',45,5,10,8);      // Dark Arts Defense
+  carveRoom('potion',5,18,10,8);        // Potion Brewing
+  carveRoom('enchantment',45,18,10,8);  // Enchantment
+  carveRoom('divination',5,32,10,8);    // Divination
+  carveRoom('arcane',45,32,10,8);       // Arcane Theory
+
+  // Add desks in classrooms
+  for(let room of ['elemental','darkarts','potion','enchantment','divination','arcane']) {
+    let r=ROOMS[room];
+    for(let dx=2;dx<r.w-2;dx+=2) MAP[r.y+3][r.x+dx]=7;
+    for(let dx=2;dx<r.w-2;dx+=2) MAP[r.y+5][r.x+dx]=7;
+  }
+  // Cauldrons in potion room
+  MAP[ROOMS.potion.y+2][ROOMS.potion.x+2]=8;
+  MAP[ROOMS.potion.y+2][ROOMS.potion.x+7]=8;
+
+  // Library (large, left side)
+  carveRoom('library',5,44,14,5);
+  for(let x=7;x<17;x+=2) MAP[45][x]=6; // bookshelves
+  for(let x=7;x<17;x+=2) MAP[47][x]=6;
+
+  // Dueling Arena (right side)
+  carveRoom('dueling',42,44,14,5,5);
+
+  // Dormitory (bottom center)
+  carveRoom('dormitory',22,40,16,8);
+
+  // Courtyard (center-bottom, outdoor feel with grass)
+  carveRoom('courtyard',20,30,20,8,4);
+  // fountain in center
+  MAP[33][29]=3; MAP[33][30]=3; MAP[34][29]=3; MAP[34][30]=3;
+
+  // Potion Lab (near potion classroom)
+  carveRoom('potion_lab',16,18,5,5);
+
+  // Artifact Vault (near grand hall)
+  carveRoom('artifact_vault',39,20,5,5);
+
+  // Forbidden Tower (top right, locked)
+  carveRoom('forbidden_tower',50,2,8,10,9);
+
+  // Corridors connecting everything
+  // Grand Hall to classrooms
+  carveCorridor(22,22,5+10,22); // left to elemental corridor
+  carveCorridor(38,22,45,22);   // right to darkarts corridor
+  carveCorridor(10,13,10,18);   // elemental to potion
+  carveCorridor(50,13,50,18);   // darkarts to enchantment
+  carveCorridor(10,26,10,32);   // potion to divination
+  carveCorridor(50,26,50,32);   // enchantment to arcane
+  // Grand Hall to headmaster
+  // Already connected above
+  // Grand Hall to courtyard
+  carveCorridor(30,28,30,30);
+  // Grand Hall to dormitory
+  carveCorridor(30,38,30,40);
+  // Courtyard to dormitory
+  carveCorridor(30,38,30,40);
+  // Left corridors
+  carveCorridor(10,40,10,44); // to library
+  carveCorridor(10,38,20,38); // connect left side
+  carveCorridor(10,26,10,38);
+  // Right corridors
+  carveCorridor(50,40,50,44); // to dueling arena
+  carveCorridor(50,38,40,38); carveCorridor(40,38,38,40);
+  carveCorridor(50,26,50,38);
+  // Potion lab connection
+  carveCorridor(15,20,16,20);
+  // Artifact vault connection
+  carveCorridor(38,22,39,22);
+  // Forbidden tower connection
+  carveCorridor(50,7,50,5); carveCorridor(50,5,50,2);
+  // More connectivity
+  carveCorridor(15,9,22,9); carveCorridor(34,9,45,9);
+  carveCorridor(15,13,15,18);
+  carveCorridor(55,13,55,18);
+  // Library to courtyard
+  carveCorridor(12,44,12,38); carveCorridor(12,38,20,38);
+  // Dueling to courtyard
+  carveCorridor(48,44,48,38); carveCorridor(48,38,40,38);
+
+  // Place doors at room entrances
+  placeDoor(30,18); // Grand Hall top
+  placeDoor(30,28); // Grand Hall bottom
+  placeDoor(10,13); // Elemental south
+  placeDoor(10,5);  // Elemental entrance
+  placeDoor(50,13); // Dark arts south
+  placeDoor(10,18); // Potion north
+  placeDoor(50,18); // Enchantment north
+  placeDoor(10,32); // Divination north
+  placeDoor(50,32); // Arcane north
+  placeDoor(12,44); // Library
+  placeDoor(48,44); // Dueling arena
+  placeDoor(30,40); // Dormitory
+  placeDoor(39,22); // Artifact vault
+  placeDoor(16,20); // Potion lab
+  placeDoor(50,5);  // Forbidden tower
+
+  // Secret passages
+  MAP[22][4] = 0;  // secret shortcut left wall
+  MAP[22][55] = 0; // secret shortcut right wall
+}
+
+function getRoomAt(x,y) {
+  for(let name in ROOMS) {
+    let r=ROOMS[name];
+    if(x>=r.x&&x<r.x+r.w&&y>=r.y&&y<r.y+r.h) return name;
+  }
+  return null;
+}
+
+// ===== CANVAS & RENDERING =====
+const canvas = document.getElementById('game-canvas');
+const ctx = canvas.getContext('2d');
+let camX=0, camY=0;
+let screenTilesX=0, screenTilesY=0;
+let gameStarted = false;
+let keys = {};
+let lastMoveTime = 0;
+const MOVE_DELAY = 120;
+
+function resizeCanvas() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  screenTilesX = Math.ceil(canvas.width / TILE) + 2;
+  screenTilesY = Math.ceil(canvas.height / TILE) + 2;
+}
+window.addEventListener('resize', resizeCanvas);
+resizeCanvas();
+
+// COLORS for tiles
+const TILE_COLORS = {
+  0: '#2a1a4a',  // floor - dark purple stone
+  1: '#1a0a2e',  // wall - very dark
+  2: '#4a3a2a',  // door - brown
+  3: '#2244aa',  // water
+  4: '#1a4a2a',  // grass
+  5: '#3a2a5a',  // special floor (arena)
+  6: '#5a3a1a',  // bookshelf
+  7: '#4a3a3a',  // desk
+  8: '#333333',  // cauldron
+  9: '#2a0a1a',  // forbidden floor
+};
+
+const WALL_COLOR = '#12062a';
+const WALL_TOP = '#1a0a3a';
+
+function drawTile(sx, sy, tile, wx, wy) {
+  if (tile === 1) {
+    // Wall with depth effect
+    ctx.fillStyle = WALL_COLOR;
+    ctx.fillRect(sx, sy, TILE, TILE);
+    ctx.fillStyle = WALL_TOP;
+    ctx.fillRect(sx, sy, TILE, TILE - 4);
+    // Slight border
+    ctx.strokeStyle = '#0a0418';
+    ctx.lineWidth = 0.5;
+    ctx.strokeRect(sx, sy, TILE, TILE);
+  } else if (tile === 3) {
+    // Water with animation
+    const t = Date.now() * 0.002;
+    const r = Math.sin(t + wx * 0.5 + wy * 0.3) * 20;
+    ctx.fillStyle = `rgb(${30+r},${60+r},${170+r})`;
+    ctx.fillRect(sx, sy, TILE, TILE);
+  } else if (tile === 4) {
+    // Grass
+    ctx.fillStyle = '#1a4a2a';
+    ctx.fillRect(sx, sy, TILE, TILE);
+    // Grass blades
+    ctx.fillStyle = '#2a6a3a';
+    for (let i = 0; i < 3; i++) {
+      const gx = sx + ((wx * 7 + i * 11) % 28) + 2;
+      const gy = sy + ((wy * 13 + i * 7) % 24) + 4;
+      ctx.fillRect(gx, gy, 2, 5);
+    }
+  } else if (tile === 2) {
+    // Door
+    ctx.fillStyle = '#3a2a1a';
+    ctx.fillRect(sx, sy, TILE, TILE);
+    ctx.fillStyle = '#6a5a3a';
+    ctx.fillRect(sx + 4, sy + 2, TILE - 8, TILE - 4);
+    ctx.fillStyle = '#ffd700';
+    ctx.fillRect(sx + TILE - 10, sy + TILE / 2 - 2, 4, 4);
+  } else if (tile === 6) {
+    // Bookshelf
+    ctx.fillStyle = '#4a2a0a';
+    ctx.fillRect(sx, sy, TILE, TILE);
+    for (let i = 0; i < 3; i++) {
+      ctx.fillStyle = ['#cc4444','#4444cc','#44aa44'][i];
+      ctx.fillRect(sx + 3, sy + 3 + i * 10, TILE - 6, 7);
+    }
+  } else if (tile === 7) {
+    // Desk
+    ctx.fillStyle = '#2a1a4a';
+    ctx.fillRect(sx, sy, TILE, TILE);
+    ctx.fillStyle = '#5a4a3a';
+    ctx.fillRect(sx + 2, sy + 6, TILE - 4, TILE - 12);
+  } else if (tile === 8) {
+    // Cauldron
+    ctx.fillStyle = '#2a1a4a';
+    ctx.fillRect(sx, sy, TILE, TILE);
+    ctx.fillStyle = '#333';
+    ctx.beginPath();
+    ctx.arc(sx + TILE/2, sy + TILE/2 + 2, 10, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#44cc44';
+    ctx.beginPath();
+    ctx.arc(sx + TILE/2, sy + TILE/2, 7, 0, Math.PI * 2);
+    ctx.fill();
+  } else if (tile === 9) {
+    // Forbidden floor
+    ctx.fillStyle = '#2a0a1a';
+    ctx.fillRect(sx, sy, TILE, TILE);
+    if ((wx + wy) % 3 === 0) {
+      ctx.fillStyle = '#4a1a2a';
+      ctx.fillRect(sx + 8, sy + 8, TILE - 16, TILE - 16);
+    }
+  } else {
+    // Normal floor
+    ctx.fillStyle = '#2a1a4a';
+    ctx.fillRect(sx, sy, TILE, TILE);
+    // Subtle tile pattern
+    if ((wx + wy) % 2 === 0) {
+      ctx.fillStyle = '#2e1e50';
+      ctx.fillRect(sx, sy, TILE, TILE);
+    }
+  }
+}
+
+// Room labels
+const ROOM_LABELS = {
+  grand_hall: 'Grand Hall',
+  headmaster: "Headmaster's Office",
+  elemental: 'Elemental Magic',
+  darkarts: 'Dark Arts Defense',
+  potion: 'Potion Brewing',
+  enchantment: 'Enchantment',
+  divination: 'Divination',
+  arcane: 'Arcane Theory',
+  library: 'Library',
+  dueling: 'Dueling Arena',
+  dormitory: 'Dormitory',
+  courtyard: 'Courtyard',
+  potion_lab: 'Potion Lab',
+  artifact_vault: 'Artifact Vault',
+  forbidden_tower: 'Forbidden Tower',
+};
+
+// ===== PARTICLES =====
+let particles = [];
+function addParticle(x, y, color, life, vx, vy, size) {
+  particles.push({x, y, color, life, maxLife:life, vx:vx||0, vy:vy||0, size:size||2});
+}
+function updateParticles(dt) {
+  for (let i = particles.length - 1; i >= 0; i--) {
+    let p = particles[i];
+    p.x += p.vx * dt; p.y += p.vy * dt;
+    p.life -= dt;
+    if (p.life <= 0) particles.splice(i, 1);
+  }
+}
+function drawParticles() {
+  for (let p of particles) {
+    let alpha = p.life / p.maxLife;
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = p.color;
+    let sx = (p.x - camX) * TILE;
+    let sy = (p.y - camY) * TILE;
+    ctx.fillRect(sx - p.size/2, sy - p.size/2, p.size, p.size);
+  }
+  ctx.globalAlpha = 1;
+}
+
+// Spell effect particles
+function spellParticles(x, y, element) {
+  const colors = {
+    fire:['#ff4422','#ff8844','#ffcc00'],
+    water:['#2244ff','#44aaff','#aaddff'],
+    earth:['#44aa22','#886622','#aa8844'],
+    air:['#ddddff','#aaccff','#ffff88'],
+    arcane:['#aa44ff','#ff44aa','#4444ff'],
+    dark:['#440044','#220022','#880088'],
+  };
+  let cols = colors[element] || colors.arcane;
+  for (let i = 0; i < 15; i++) {
+    let angle = Math.random() * Math.PI * 2;
+    let speed = 1 + Math.random() * 3;
+    addParticle(x, y, cols[Math.floor(Math.random()*cols.length)], 0.5+Math.random()*0.5, Math.cos(angle)*speed, Math.sin(angle)*speed, 2+Math.random()*3);
+  }
+}
+
+// ===== NPC MOVEMENT =====
+let npcPositions = {};
+function initNPCPositions() {
+  NPCS.forEach(npc => {
+    npcPositions[npc.id] = {x: npc.x, y: npc.y, targetX: npc.x, targetY: npc.y, moveTimer: 0, dir: 0};
+  });
+}
+
+function updateNPCs(dt) {
+  const period = STATE.period;
+  NPCS.forEach(npc => {
+    let np = npcPositions[npc.id];
+    if (!np) return;
+    np.moveTimer -= dt;
+    if (np.moveTimer <= 0) {
+      np.moveTimer = 1 + Math.random() * 3;
+      // Move toward schedule location or wander
+      let targetRoom = npc.schedule[period];
+      if (targetRoom && ROOMS[targetRoom]) {
+        let r = ROOMS[targetRoom];
+        let tx = r.cx + Math.floor(Math.random() * 5) - 2;
+        let ty = r.cy + Math.floor(Math.random() * 3) - 1;
+        // Move one step toward target
+        let dx = tx - np.x, dy = ty - np.y;
+        let nx = np.x, ny = np.y;
+        if (Math.abs(dx) > Math.abs(dy)) {
+          nx += dx > 0 ? 1 : -1;
+        } else if (dy !== 0) {
+          ny += dy > 0 ? 1 : -1;
+        }
+        if (nx >= 0 && nx < MAP_W && ny >= 0 && ny < MAP_H && MAP[ny][nx] !== 1) {
+          np.x = nx; np.y = ny;
+        }
+      } else {
+        // Random wander
+        let dirs = [[0,-1],[0,1],[-1,0],[1,0]];
+        let d = dirs[Math.floor(Math.random()*4)];
+        let nx = np.x + d[0], ny = np.y + d[1];
+        if (nx >= 0 && nx < MAP_W && ny >= 0 && ny < MAP_H && MAP[ny][nx] !== 1) {
+          np.x = nx; np.y = ny;
+        }
+      }
+    }
+  });
+}
+
+function drawNPC(npc) {
+  let np = npcPositions[npc.id];
+  if (!np) return;
+  let sx = (np.x - camX) * TILE;
+  let sy = (np.y - camY) * TILE;
+  if (sx < -TILE || sx > canvas.width + TILE || sy < -TILE || sy > canvas.height + TILE) return;
+
+  // Body
+  ctx.fillStyle = npc.sprite;
+  ctx.fillRect(sx + 8, sy + 10, 16, 18);
+  // Head
+  ctx.fillStyle = '#ffcc88';
+  ctx.fillRect(sx + 10, sy + 2, 12, 12);
+  // Hat (teachers get pointed hats)
+  if (npc.role === 'teacher' || npc.role === 'headmaster') {
+    ctx.fillStyle = npc.role === 'headmaster' ? '#ffd700' : '#6644aa';
+    ctx.beginPath();
+    ctx.moveTo(sx + 8, sy + 4);
+    ctx.lineTo(sx + 16, sy - 8);
+    ctx.lineTo(sx + 24, sy + 4);
+    ctx.fill();
+  }
+  // Name tag
+  ctx.fillStyle = '#ffffffcc';
+  ctx.font = '9px Rajdhani';
+  ctx.textAlign = 'center';
+  ctx.fillText(npc.name.split(' ')[0], sx + 16, sy - 2);
+  ctx.textAlign = 'left';
+}
+
+// ===== PLAYER DRAWING =====
+function drawPlayer() {
+  let sx = (STATE.playerX - camX) * TILE;
+  let sy = (STATE.playerY - camY) * TILE;
+
+  // Robe
+  let houseData = HOUSES[STATE.house];
+  ctx.fillStyle = houseData ? houseData.robeColor : '#555';
+  ctx.fillRect(sx + 8, sy + 10, 16, 18);
+
+  // Head
+  ctx.fillStyle = '#ffcc88';
+  ctx.fillRect(sx + 10, sy + 2, 12, 12);
+
+  // Eyes
+  ctx.fillStyle = '#222';
+  ctx.fillRect(sx + 12, sy + 6, 3, 3);
+  ctx.fillRect(sx + 18, sy + 6, 3, 3);
+
+  // Glow effect
+  ctx.save();
+  ctx.globalAlpha = 0.15 + Math.sin(Date.now() * 0.003) * 0.05;
+  ctx.fillStyle = houseData ? houseData.color : '#7b2ff7';
+  ctx.beginPath();
+  ctx.arc(sx + 16, sy + 16, 20, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+// ===== DAY/NIGHT CYCLE OVERLAY =====
+function drawDayNight() {
+  let alpha = 0;
+  if (STATE.period === 2) alpha = 0.15; // evening
+  if (STATE.period === 3) alpha = 0.35; // night
+  if (alpha > 0) {
+    ctx.fillStyle = `rgba(0,0,30,${alpha})`;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+  }
+}
+
+// ===== ROOM LABEL DRAWING =====
+function drawRoomLabels() {
+  ctx.font = 'bold 11px Cinzel';
+  ctx.textAlign = 'center';
+  for (let name in ROOMS) {
+    let r = ROOMS[name];
+    let sx = (r.cx - camX) * TILE;
+    let sy = (r.y - camY) * TILE - 6;
+    if (sx > -200 && sx < canvas.width + 200 && sy > -50 && sy < canvas.height + 50) {
+      ctx.fillStyle = '#ffd70088';
+      ctx.fillText(ROOM_LABELS[name] || name, sx, sy);
+    }
+  }
+  ctx.textAlign = 'left';
+}
+
+// ===== MINIMAP =====
+function drawMinimap() {
+  const mc = document.getElementById('minimap');
+  if (!mc || mc.style.display === 'none') return;
+  const mctx = mc.getContext('2d');
+  const scale = 2;
+  mctx.fillStyle = '#0d0221';
+  mctx.fillRect(0, 0, mc.width, mc.height);
+
+  const startX = Math.max(0, Math.floor(STATE.playerX - mc.width / scale / 2));
+  const startY = Math.max(0, Math.floor(STATE.playerY - mc.height / scale / 2));
+
+  for (let y = 0; y < mc.height / scale; y++) {
+    for (let x = 0; x < mc.width / scale; x++) {
+      let mx = startX + x, my = startY + y;
+      if (mx >= 0 && mx < MAP_W && my >= 0 && my < MAP_H) {
+        let t = MAP[my][mx];
+        if (t === 1) mctx.fillStyle = '#1a0a3a';
+        else if (t === 3) mctx.fillStyle = '#2244aa';
+        else if (t === 4) mctx.fillStyle = '#1a4a2a';
+        else if (t === 2) mctx.fillStyle = '#6a5a3a';
+        else mctx.fillStyle = '#3a2a5a';
+        mctx.fillRect(x * scale, y * scale, scale, scale);
+      }
+    }
+  }
+
+  // NPCs on minimap
+  NPCS.forEach(npc => {
+    let np = npcPositions[npc.id];
+    if (!np) return;
+    let mx = np.x - startX, my = np.y - startY;
+    if (mx >= 0 && mx < mc.width/scale && my >= 0 && my < mc.height/scale) {
+      mctx.fillStyle = npc.sprite;
+      mctx.fillRect(mx * scale, my * scale, scale, scale);
+    }
+  });
+
+  // Player on minimap
+  let px = STATE.playerX - startX, py = STATE.playerY - startY;
+  mctx.fillStyle = '#ffffff';
+  mctx.fillRect(px * scale - 1, py * scale - 1, scale + 2, scale + 2);
+}
+
+// ===== GAME LOOP =====
+let lastTime = 0;
+let gameTime = 0;
+
+function gameLoop(timestamp) {
+  if (!gameStarted) { requestAnimationFrame(gameLoop); return; }
+
+  let dt = (timestamp - lastTime) / 1000;
+  if (dt > 0.1) dt = 0.1;
+  lastTime = timestamp;
+  gameTime += dt;
+
+  // Update
+  handleMovement(timestamp);
+  updateNPCs(dt);
+  updateParticles(dt);
+  checkInteractions();
+
+  // Camera
+  camX = STATE.playerX - Math.floor(canvas.width / TILE / 2);
+  camY = STATE.playerY - Math.floor(canvas.height / TILE / 2);
+
+  // Draw
+  ctx.fillStyle = '#0d0221';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  // Draw tiles
+  let startTX = Math.max(0, Math.floor(camX));
+  let startTY = Math.max(0, Math.floor(camY));
+  let endTX = Math.min(MAP_W, startTX + screenTilesX);
+  let endTY = Math.min(MAP_H, startTY + screenTilesY);
+
+  for (let ty = startTY; ty < endTY; ty++) {
+    for (let tx = startTX; tx < endTX; tx++) {
+      let sx = (tx - camX) * TILE;
+      let sy = (ty - camY) * TILE;
+      drawTile(sx, sy, MAP[ty][tx], tx, ty);
+    }
+  }
+
+  // Draw room labels
+  drawRoomLabels();
+
+  // Draw NPCs
+  NPCS.forEach(npc => drawNPC(npc));
+
+  // Draw Dark Wizard boss if spawned
+  drawDarkWizard();
+
+  // Draw player
+  drawPlayer();
+
+  // Draw particles
+  drawParticles();
+
+  // Day/night overlay
+  drawDayNight();
+
+  // Ambient particles (magic sparkles)
+  if (Math.random() < 0.05) {
+    let px = STATE.playerX + (Math.random() - 0.5) * 15;
+    let py = STATE.playerY + (Math.random() - 0.5) * 10;
+    addParticle(px, py, ['#ffd700','#7b2ff7','#4fc3f7','#ff4422'][Math.floor(Math.random()*4)], 1 + Math.random(), 0, -0.3, 1.5);
+  }
+
+  // Minimap
+  drawMinimap();
+
+  requestAnimationFrame(gameLoop);
+}
+
+// ===== MOVEMENT =====
+function handleMovement(timestamp) {
+  if (STATE.currentActivity || duelActive) return;
+  if (timestamp - lastMoveTime < MOVE_DELAY) return;
+  if (isAnyPanelOpen()) return;
+
+  let dx = 0, dy = 0;
+  if (keys['w'] || keys['arrowup']) dy = -1;
+  if (keys['s'] || keys['arrowdown']) dy = 1;
+  if (keys['a'] || keys['arrowleft']) dx = -1;
+  if (keys['d'] || keys['arrowright']) dx = 1;
+
+  if (dx === 0 && dy === 0) return;
+
+  let nx = STATE.playerX + dx;
+  let ny = STATE.playerY + dy;
+
+  if (nx < 0 || nx >= MAP_W || ny < 0 || ny >= MAP_H) return;
+  let tile = MAP[ny][nx];
+  if (tile === 1 || tile === 3) return; // wall or water
+  if (tile === 9 && !STATE.towerUnlocked) {
+    showNotif('The Forbidden Tower is locked!');
+    return;
+  }
+
+  // Footstep sound
+  playSound('step');
+
+  STATE.playerX = nx;
+  STATE.playerY = ny;
+  lastMoveTime = timestamp;
+
+  // Track room visits for quests
+  let room = getRoomAt(nx, ny);
+  if (room && !STATE.secretsFound.includes('visited_' + room)) {
+    STATE.secretsFound.push('visited_' + room);
+    checkQuestProgress();
+  }
+}
+
+function isAnyPanelOpen() {
+  let panels = document.querySelectorAll('.game-panel.active');
+  return panels.length > 0 || document.getElementById('dialog-box').style.display === 'block'
+    || document.getElementById('duel-panel').style.display === 'flex';
+}
+
+// ===== INTERACTIONS =====
+let nearbyNPC = null;
+let nearbyRoom = null;
+
+function checkInteractions() {
+  let prompt = document.getElementById('interact-prompt');
+  nearbyNPC = null;
+  nearbyRoom = getRoomAt(STATE.playerX, STATE.playerY);
+
+  // Check for nearby NPCs
+  for (let npc of NPCS) {
+    let np = npcPositions[npc.id];
+    if (!np) continue;
+    let dist = Math.abs(np.x - STATE.playerX) + Math.abs(np.y - STATE.playerY);
+    if (dist <= 2) {
+      nearbyNPC = npc;
+      break;
+    }
+  }
+
+  // Check Dark Wizard boss proximity
+  let nearDarkWizard = false;
+  if (isDarkWizardSpawned()) {
+    const dwp = getDarkWizardPos();
+    if (Math.abs(STATE.playerX - dwp.x) + Math.abs(STATE.playerY - dwp.y) <= 2) {
+      nearDarkWizard = true;
+    }
+  }
+
+  // Show prompt
+  if (nearDarkWizard) {
+    prompt.textContent = '⚔️ Press E to confront Malachar the Dark!';
+    prompt.style.display = 'block';
+    prompt.style.color = '#ff00ff';
+  } else if (nearbyNPC) {
+    prompt.style.color = '';
+    prompt.textContent = `Press E to talk to ${nearbyNPC.name.split(' ')[0]}`;
+    prompt.style.display = 'block';
+  } else if (nearbyRoom) {
+    let actions = getRoomActions(nearbyRoom);
+    if (actions.length > 0) {
+      prompt.textContent = `Press E — ${actions[0].label}`;
+      prompt.style.display = 'block';
+    } else {
+      prompt.style.display = 'none';
+    }
+  } else {
+    prompt.style.display = 'none';
+  }
+}
+
+function getRoomActions(room) {
+  let actions = [];
+  switch(room) {
+    case 'grand_hall': actions.push({label:'View Schedule',action:()=>openSchedule()}); break;
+    case 'elemental': actions.push({label:'Attend Elemental Class',action:()=>attendClass('elemental')}); break;
+    case 'darkarts': actions.push({label:'Attend Dark Arts Class',action:()=>attendClass('darkarts')}); break;
+    case 'potion': actions.push({label:'Attend Potion Class',action:()=>attendClass('potion')}); break;
+    case 'enchantment': actions.push({label:'Attend Enchantment Class',action:()=>attendClass('enchantment')}); break;
+    case 'divination': actions.push({label:'Attend Divination Class',action:()=>attendClass('divination')}); break;
+    case 'arcane': actions.push({label:'Attend Arcane Theory',action:()=>attendClass('arcane')}); break;
+    case 'library': actions.push({label:'Study in Library',action:()=>studyLibrary()}); break;
+    case 'dueling': actions.push({label:'Practice Dueling',action:()=>startDuel()}); break;
+    case 'dormitory': actions.push({label:'Rest',action:()=>rest()}); break;
+    case 'courtyard': actions.push({label:'Explore Courtyard',action:()=>exploreCourtyard()}); break;
+    case 'headmaster': actions.push({label:'Talk to Headmaster',action:()=>talkToHeadmaster()}); break;
+    case 'potion_lab': actions.push({label:'Brew Potion',action:()=>openBrewing()}); break;
+    case 'artifact_vault': actions.push({label:'Browse Artifacts',action:()=>openShop()}); break;
+    case 'forbidden_tower': if(STATE.towerUnlocked) actions.push({label:'Explore Tower',action:()=>exploreTower()}); break;
+  }
+  return actions;
+}
+
+function interact() {
+  // Check Dark Wizard boss first
+  if (checkDarkWizardInteraction()) return;
+  if (nearbyNPC) {
+    talkToNPC(nearbyNPC);
+  } else if (nearbyRoom) {
+    let actions = getRoomActions(nearbyRoom);
+    if (actions.length > 0) actions[0].action();
+  }
+}
+
+// ===== KEYBOARD =====
+document.addEventListener('keydown', e => {
+  let key = (e.key || '').toLowerCase();
+  keys[key] = true;
+
+  if (!gameStarted) return;
+
+  if (key === 'e') interact();
+  if (key === 'i') togglePanel('inventory');
+  if (key === 'p') togglePanel('spellbook');
+  if (key === 'q') togglePanel('quests');
+  if (key === 'm') togglePanel('map-panel');
+  if (key === 'c') togglePanel('stats');
+  if (key === 'h') togglePanel('house');
+  if (key === 'escape') closeAllPanels();
+
+  // Number keys for hotbar
+  if (key >= '1' && key <= '5') {
+    let idx = parseInt(key) - 1;
+    if (STATE.hotbar[idx]) {
+      // Use hotbar item outside combat
+    }
+  }
+});
+document.addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
+
+// ===== UI HELPERS =====
+function togglePanel(name) {
+  let panel = document.getElementById('panel-' + name);
+  if (!panel) return;
+  if (panel.classList.contains('active')) {
+    panel.classList.remove('active');
+  } else {
+    // Close other panels first
+    document.querySelectorAll('.game-panel.active').forEach(p => p.classList.remove('active'));
+    panel.classList.add('active');
+    refreshPanel(name);
+  }
+}
+function closePanel(name) {
+  let panel = document.getElementById('panel-' + name);
+  if (panel) panel.classList.remove('active');
+}
+function openPanel(name) {
+  document.querySelectorAll('.game-panel.active').forEach(p => p.classList.remove('active'));
+  let panel = document.getElementById('panel-' + name);
+  if (panel) { panel.classList.add('active'); refreshPanel(name); }
+}
+function closeAllPanels() {
+  document.querySelectorAll('.game-panel.active').forEach(p => p.classList.remove('active'));
+  document.getElementById('dialog-box').style.display = 'none';
+}
+
+function refreshPanel(name) {
+  switch(name) {
+    case 'inventory': renderInventory(); break;
+    case 'spellbook': renderSpellbook(); break;
+    case 'quests': renderQuests(); break;
+    case 'stats': renderStats(); break;
+    case 'house': renderHouseRankings(); break;
+    case 'map-panel': renderFullMap(); break;
+  }
+}
+
+function showNotif(msg, duration=2000) {
+  let el = document.createElement('div');
+  el.className = 'notification';
+  el.textContent = msg;
+  document.getElementById('notif-container').appendChild(el);
+  setTimeout(() => el.remove(), duration);
+}
+
+// ===== HUD UPDATE =====
+function updateHUD() {
+  document.getElementById('hud-name').textContent = STATE.name;
+  document.getElementById('hud-level').textContent = STATE.level;
+  document.getElementById('hud-gold').textContent = STATE.gold;
+  document.getElementById('hud-xp-bar').style.width = Math.min(100, (STATE.xp / STATE.xpToNext) * 100) + '%';
+  document.getElementById('day-time').textContent = `Day ${STATE.day} — ${PERIODS[STATE.period]}`;
+
+  let hb = document.getElementById('hud-house');
+  if (STATE.house && HOUSES[STATE.house]) {
+    hb.textContent = STATE.house;
+    hb.style.background = HOUSES[STATE.house].color + '33';
+    hb.style.color = HOUSES[STATE.house].color;
+    hb.style.border = `1px solid ${HOUSES[STATE.house].color}`;
+  }
+
+  // Bars
+  document.getElementById('bar-hp').style.width = (STATE.hp / getMaxHp()) * 100 + '%';
+  document.getElementById('bar-hp-text').textContent = `${STATE.hp}/${getMaxHp()}`;
+  document.getElementById('bar-mp').style.width = (STATE.mp / getMaxMp()) * 100 + '%';
+  document.getElementById('bar-mp-text').textContent = `${STATE.mp}/${getMaxMp()}`;
+  document.getElementById('bar-energy').style.width = (STATE.energy / STATE.maxEnergy) * 100 + '%';
+  document.getElementById('bar-energy-text').textContent = `${STATE.energy}/${STATE.maxEnergy}`;
+
+  // Hotbar
+  renderHotbar();
+
+  // Quest tracker
+  updateQuestTracker();
+}
+
+function getMaxHp() {
+  let base = STATE.maxHp;
+  let eq = getEquipmentStats();
+  return base + (eq.hp || 0);
+}
+function getMaxMp() {
+  let base = STATE.maxMp;
+  let eq = getEquipmentStats();
+  return base + (eq.mp || 0);
+}
+function getEquipmentStats() {
+  let stats = {};
+  for (let slot in STATE.equipment) {
+    if (STATE.equipment[slot]) {
+      let art = ARTIFACTS.find(a => a.id === STATE.equipment[slot]);
+      if (art) for (let s in art.stats) stats[s] = (stats[s]||0) + art.stats[s];
+    }
+  }
+  return stats;
+}
+function getTotalStat(stat) {
+  let base = STATE.stats[stat] || 0;
+  let eq = getEquipmentStats();
+  return base + (eq[stat] || 0);
+}
+
+function renderHotbar() {
+  let hb = document.getElementById('spell-hotbar');
+  hb.innerHTML = '';
+  for (let i = 0; i < 5; i++) {
+    let slot = document.createElement('div');
+    slot.className = 'hotbar-slot';
+    let hint = document.createElement('span');
+    hint.className = 'key-hint';
+    hint.textContent = i + 1;
+    slot.appendChild(hint);
+    if (STATE.hotbar[i]) {
+      let spell = ALL_SPELLS.find(s => s.id === STATE.hotbar[i]);
+      if (spell) slot.innerHTML += spell.icon;
+    }
+    slot.onclick = () => {
+      // Open spellbook to assign
+      openPanel('spellbook');
+    };
+    hb.appendChild(slot);
+  }
+}
+
+function updateQuestTracker() {
+  let qt = document.getElementById('quest-tracker');
+  let quest = MAIN_QUESTS[STATE.questChapter];
+  if (quest && STATE.questChapter < MAIN_QUESTS.length) {
+    qt.style.display = 'block';
+    qt.querySelector('.qt-title').textContent = `Ch.${quest.id}: ${quest.title}`;
+    qt.querySelector('.qt-obj').textContent = quest.objectives[0];
+  } else {
+    qt.style.display = 'none';
+  }
+}
+
+// ===== CHARACTER CREATION =====
+function showCharacterCreation() {
+  openPanel('charcreate');
+  let body = document.getElementById('charcreate-body');
+  body.innerHTML = `
+    <div style="text-align:center;margin-bottom:16px">
+      <div style="font-size:16px;color:var(--gold);margin-bottom:8px">Welcome, young wizard.</div>
+      <div style="font-size:13px;color:var(--text-dim)">What is your name?</div>
+      <input type="text" id="cc-name" maxlength="16" placeholder="Enter your name..." style="margin-top:8px;font-family:inherit;font-size:15px;padding:8px 16px;background:#1a0a2e;color:var(--gold);border:1px solid var(--panel-border);outline:none;width:200px;text-align:center;border-radius:4px">
+    </div>
+    <div style="text-align:center;margin-bottom:8px;font-size:14px;color:var(--text)">Choose your House:</div>
+    <div class="house-choice" id="house-choice">
+      ${Object.entries(HOUSES).filter(([,h]) => !h.secret).map(([name, h]) => `
+        <div class="house-card" data-house="${name}" onclick="selectHouse('${name}')" style="border-color:${h.color}33">
+          <div class="house-icon">${h.icon}</div>
+          <div class="house-name" style="color:${h.color}">${name}</div>
+          <div class="house-bonus">${h.element}<br>${h.bonus}</div>
+        </div>
+      `).join('')}
+    </div>
+    <div style="text-align:center;margin-top:6px;font-size:10px;color:#33225588" id="woofies-hint"></div>
+    <div style="text-align:center;margin-top:16px">
+      <button class="btn btn-gold" id="cc-start" onclick="startGame()" disabled>Begin Your Journey</button>
+    </div>
+  `;
+  setTimeout(() => document.getElementById('cc-name').focus(), 100);
+}
+
+let selectedHouse = '';
+let _ccAdminBuffer = '';
+let _ccAdminTimer = null;
+document.addEventListener('keydown', (e) => {
+  // Secret Woofies house: type "admin" on character creation screen
+  if (document.getElementById('charcreate-body') && document.getElementById('charcreate-body').offsetParent !== null) {
+    if (e.key && e.key.length === 1 && document.activeElement?.id !== 'cc-name') {
+      _ccAdminBuffer += (e.key || '').toLowerCase();
+      if (_ccAdminBuffer.length > 5) _ccAdminBuffer = _ccAdminBuffer.slice(-5);
+      clearTimeout(_ccAdminTimer);
+      _ccAdminTimer = setTimeout(() => { _ccAdminBuffer = ''; }, 2000);
+      if (_ccAdminBuffer === 'admin') {
+        _ccAdminBuffer = '';
+        // Reveal Woofies house
+        const choice = document.getElementById('house-choice');
+        if (choice && !choice.querySelector('[data-house="Woofies"]')) {
+          const h = HOUSES.Woofies;
+          const card = document.createElement('div');
+          card.className = 'house-card';
+          card.dataset.house = 'Woofies';
+          card.onclick = () => selectHouse('Woofies');
+          card.style.borderColor = h.color + '33';
+          card.innerHTML = `
+            <div class="house-icon">${h.icon}</div>
+            <div class="house-name" style="color:${h.color}">Woofies</div>
+            <div class="house-bonus">${h.element}<br>${h.bonus}</div>
+          `;
+          choice.appendChild(card);
+          const hint = document.getElementById('woofies-hint');
+          if (hint) hint.innerHTML = '<span style="color:#ff66ff;font-size:12px">🐾 Secret house unlocked! 🐾</span>';
+          showNotif('🐾 The Woofies have chosen you! 🐾');
+        }
+      }
+    }
+  }
+});
+
+function selectHouse(house) {
+  selectedHouse = house;
+  document.querySelectorAll('.house-card').forEach(c => {
+    c.classList.remove('selected');
+    c.style.borderColor = HOUSES[c.dataset.house].color + '33';
+  });
+  let card = document.querySelector(`.house-card[data-house="${house}"]`);
+  card.classList.add('selected');
+  card.style.borderColor = HOUSES[house].color;
+  document.getElementById('cc-start').disabled = false;
+}
+
+function startGame() {
+  let name = document.getElementById('cc-name').value.trim();
+  if (!name) { showNotif('Please enter a name!'); return; }
+  if (!selectedHouse) { showNotif('Please choose a house!'); return; }
+
+  STATE.created = true;
+  STATE.name = name;
+  STATE.house = selectedHouse;
+  STATE.spellsLearned = ['magic_missile']; // Start with basic spell
+  STATE.hotbar[0] = 'magic_missile';
+  STATE.questChapter = 0;
+  STATE.housePoints[STATE.house] += 10; // Starting bonus
+
+  // Give starting items
+  STATE.inventory.push({type:'ingredient',id:'red_herb',qty:3});
+  STATE.inventory.push({type:'ingredient',id:'crystal_dust',qty:2});
+  STATE.inventory.push({type:'potion',id:'health_potion',qty:2});
+
+  // Initialize relationships
+  NPCS.forEach(npc => { STATE.relationships[npc.id] = 0; });
+
+  closePanel('charcreate');
+  document.getElementById('hud').style.display = '';
+  document.getElementById('hud-bottom').style.display = '';
+  document.getElementById('minimap').style.display = '';
+  gameStarted = true;
+  updateHUD();
+
+  playSound('levelup');
+  showNotif(`Welcome to Arcane Academy, ${name} of House ${STATE.house}!`);
+
+  // Start tutorial quest
+  setTimeout(() => {
+    showDialog('Headmaster Aldric', "Welcome to Arcane Academy! I am Headmaster Aldric. You've been chosen to study the arcane arts here. Explore the academy, attend your first class, and learn a spell. Your journey begins now!", [
+      {text:'I am ready!', action:() => { closeDialog(); advanceQuest(); }}
+    ]);
+  }, 1500);
+
+  cloudSave();
+}
+
+// ===== DIALOG SYSTEM =====
+function showDialog(name, text, options) {
+  let db = document.getElementById('dialog-box');
+  document.getElementById('dialog-name').textContent = name;
+  document.getElementById('dialog-text').textContent = text;
+  let optDiv = document.getElementById('dialog-options');
+  optDiv.innerHTML = '';
+  if (options && options.length > 0) {
+    options.forEach(opt => {
+      let btn = document.createElement('div');
+      btn.className = 'dialog-opt';
+      btn.textContent = opt.text;
+      btn.onclick = () => { playSound('click'); if(opt.action) opt.action(); };
+      optDiv.appendChild(btn);
+    });
+  } else {
+    let btn = document.createElement('div');
+    btn.className = 'dialog-opt';
+    btn.textContent = 'Continue';
+    btn.onclick = () => closeDialog();
+    optDiv.appendChild(btn);
+  }
+  db.style.display = 'block';
+}
+function closeDialog() {
+  document.getElementById('dialog-box').style.display = 'none';
+}
+
+// ===== NPC TALK =====
+function talkToNPC(npc) {
+  playSound('click');
+  let rel = STATE.relationships[npc.id] || 0;
+  let greeting = npc.dialog.greet;
+  if (rel >= 50) greeting = npc.dialog.friend || greeting;
+
+  // Track for quests
+  STATE.npcTalkedToday[npc.id] = true;
+  checkQuestProgress();
+
+  // Relationship change
+  if (!STATE.npcTalkedToday['_rel_' + npc.id]) {
+    STATE.npcTalkedToday['_rel_' + npc.id] = true;
+    STATE.relationships[npc.id] = Math.min(100, (STATE.relationships[npc.id]||0) + 3);
+  }
+
+  let options = [{text:'Nice talking to you.', action:closeDialog}];
+
+  // If NPC has quest dialog and we're on a relevant quest
+  if (npc.dialog.quest && STATE.questChapter >= 3) {
+    options.unshift({text:'Any leads on the mystery?', action:() => {
+      showDialog(npc.name, npc.dialog.quest, [{text:'Thanks!', action:closeDialog}]);
+    }});
+  }
+
+  // Duel option for students
+  if (npc.role === 'student') {
+    options.unshift({text:'Want to duel?', action:() => {
+      closeDialog();
+      startDuelWith(npc);
+    }});
+  }
+
+  // Trade option
+  if (npc.id === 'pip') {
+    options.unshift({text:'Want to trade?', action:() => {
+      closeDialog();
+      showNotif('Pip gives you 2 Crystal Dust!');
+      addToInventory('ingredient','crystal_dust',2);
+      STATE.relationships.pip = Math.min(100, (STATE.relationships.pip||0) + 5);
+    }});
+  }
+
+  showDialog(npc.name, greeting, options);
+}
+
+// ===== CLASSES =====
+function attendClass(school) {
+  if (STATE.energy < 15) { showNotif('Not enough energy! Rest at the dormitory.'); return; }
+  if (STATE.classAttendedToday[school]) { showNotif('You already attended this class today.'); return; }
+
+  STATE.currentActivity = 'class';
+  STATE.energy -= 15;
+  STATE.classAttendedToday[school] = true;
+
+  playSound('click');
+
+  let schoolNames = {
+    elemental:'Elemental Magic', darkarts:'Dark Arts Defense', potion:'Potion Brewing',
+    enchantment:'Enchantment', divination:'Divination', arcane:'Arcane Theory'
+  };
+
+  document.getElementById('class-title').textContent = schoolNames[school];
+  let body = document.getElementById('class-body');
+
+  // Lesson content
+  let lessons = {
+    elemental: "Today we study the fundamental forces of nature. Fire burns with passion, Water flows with patience, Earth stands with resolve, and Air moves with freedom. To command an element, you must understand its spirit.",
+    darkarts: "Defense against dark magic requires vigilance and quick reflexes. A Shield Charm can deflect most curses, but timing is everything. Today we practice Counter Spells — the art of turning an enemy's magic against them.",
+    potion: "Potion brewing is both art and science! Temperature control is critical — too hot and the brew explodes, too cool and it simply fizzles. Always add ingredients in the correct order, and never forget to stir!",
+    enchantment: "Enchantment magic influences the properties of beings and objects. A Haste spell accelerates the target's movements, while Weaken saps their strength. The key is concentration and willpower.",
+    divination: "The future is not set in stone, but the threads of fate leave traces for those who know how to look. Today we practice Scrying — focusing your inner eye to perceive what is hidden from normal sight.",
+    arcane: "Arcane Theory underpins all magical disciplines. Understanding the flow of mana, the structure of spell matrices, and the resonance of magical frequencies will make all your spells more potent."
+  };
+
+  body.innerHTML = `
+    <div style="font-size:13px;color:var(--text);line-height:1.6;margin-bottom:16px;padding:10px;background:#1a0a2e;border-radius:6px;border-left:3px solid var(--gold)">
+      <em>${lessons[school]}</em>
+    </div>
+    <div style="text-align:center;margin-bottom:12px;color:var(--gold);font-size:14px">Pop Quiz Time!</div>
+    <div id="quiz-area"></div>
+  `;
+
+  openPanel('class');
+
+  // Pop quiz
+  setTimeout(() => runQuiz(school), 500);
+}
+
+function runQuiz(school) {
+  let questions = QUIZ_DB[school] || QUIZ_DB.elemental;
+  let q = questions[Math.floor(Math.random() * questions.length)];
+
+  let area = document.getElementById('quiz-area');
+  area.innerHTML = `
+    <div style="font-size:14px;margin-bottom:10px;color:var(--text)">${q.q}</div>
+    <div id="quiz-options"></div>
+  `;
+
+  let optDiv = document.getElementById('quiz-options');
+  q.a.forEach((ans, idx) => {
+    let opt = document.createElement('div');
+    opt.className = 'quiz-option';
+    opt.textContent = ans;
+    opt.onclick = () => {
+      if (opt.classList.contains('correct') || opt.classList.contains('wrong')) return;
+      document.querySelectorAll('.quiz-option').forEach(o => o.style.pointerEvents = 'none');
+
+      if (idx === q.correct) {
+        opt.classList.add('correct');
+        playSound('levelup');
+        let xpGain = 20 + Math.floor(getTotalStat('intelligence') * 0.5);
+        let masterySchool = school;
+        STATE.schoolMastery[masterySchool] = Math.min(10, (STATE.schoolMastery[masterySchool]||0) + 0.3);
+        gainXP(xpGain);
+        addHousePoints(5);
+        area.innerHTML += `<div style="color:var(--green);margin-top:10px;font-size:14px">Correct! +${xpGain} XP, +5 House Points</div>`;
+
+        // Chance to learn a new spell
+        let unlearnedSpells = ALL_SPELLS.filter(s => {
+          if (s.school !== school) return false;
+          if (STATE.spellsLearned.includes(s.id)) return false;
+          if (s.level > STATE.level) return false;
+          return true;
+        });
+        if (unlearnedSpells.length > 0 && Math.random() < 0.4) {
+          let newSpell = unlearnedSpells[0];
+          STATE.spellsLearned.push(newSpell.id);
+          area.innerHTML += `<div style="color:var(--gold);margin-top:6px;font-size:14px">You learned: ${newSpell.icon} ${newSpell.name}!</div>`;
+          // Auto-assign to hotbar if slot available
+          let emptySlot = STATE.hotbar.indexOf(null);
+          if (emptySlot >= 0) STATE.hotbar[emptySlot] = newSpell.id;
+          checkQuestProgress();
+        }
+      } else {
+        opt.classList.add('wrong');
+        document.querySelectorAll('.quiz-option')[q.correct].classList.add('correct');
+        playSound('hit');
+        let xpGain = 5;
+        gainXP(xpGain);
+        area.innerHTML += `<div style="color:var(--red);margin-top:10px;font-size:14px">Wrong! The answer was "${q.a[q.correct]}". +${xpGain} XP</div>`;
+      }
+
+      area.innerHTML += `<div style="text-align:center;margin-top:12px"><button class="btn btn-gold" onclick="closePanel('class');endActivity()">Continue</button></div>`;
+      updateHUD();
+      cloudSave();
+    };
+    optDiv.appendChild(opt);
+  });
+}
+
+function endActivity() {
+  STATE.currentActivity = null;
+}
+
+// ===== LIBRARY =====
+function studyLibrary() {
+  if (STATE.energy < 10) { showNotif('Not enough energy!'); return; }
+  STATE.energy -= 10;
+  STATE.currentActivity = 'study';
+  playSound('click');
+
+  let intGain = Math.random() < 0.3 ? 1 : 0;
+  let xpGain = 15 + Math.floor(getTotalStat('wisdom') * 0.3);
+  gainXP(xpGain);
+  if (intGain) STATE.stats.intelligence += 1;
+
+  let msg = `You study dusty tomes in the library. +${xpGain} XP`;
+  if (intGain) msg += ', +1 Intelligence!';
+
+  // Chance to find a scroll
+  let foundScroll = false;
+  if (Math.random() < 0.15) {
+    let unlearned = ALL_SPELLS.filter(s => !STATE.spellsLearned.includes(s.id) && s.level <= STATE.level + 3);
+    if (unlearned.length > 0) {
+      let scroll = unlearned[Math.floor(Math.random() * unlearned.length)];
+      STATE.spellsLearned.push(scroll.id);
+      msg += `\n\nYou found a spell scroll: ${scroll.icon} ${scroll.name}!`;
+      foundScroll = true;
+      let emptySlot = STATE.hotbar.indexOf(null);
+      if (emptySlot >= 0) STATE.hotbar[emptySlot] = scroll.id;
+    }
+  }
+
+  // Quest: find hidden book
+  if (STATE.questChapter === 2 && !STATE.secretsFound.includes('hidden_book')) {
+    if (Math.random() < 0.5) {
+      STATE.secretsFound.push('hidden_book');
+      msg += '\n\nYou discover a hidden book behind the shelves! It pulses with dark energy...';
+      checkQuestProgress();
+    }
+  }
+
+  showDialog('Library', msg, [{text:'Continue', action:() => { closeDialog(); endActivity(); }}]);
+  updateHUD();
+  cloudSave();
+}
+
+// ===== REST =====
+function rest() {
+  playSound('click');
+  let hpRestore = Math.floor(getMaxHp() * 0.5);
+  let mpRestore = Math.floor(getMaxMp() * 0.5);
+  let energyRestore = 40;
+
+  STATE.hp = Math.min(getMaxHp(), STATE.hp + hpRestore);
+  STATE.mp = Math.min(getMaxMp(), STATE.mp + mpRestore);
+  STATE.energy = Math.min(STATE.maxEnergy, STATE.energy + energyRestore);
+
+  showDialog('Dormitory', `You rest in your dorm room. Restored ${hpRestore} HP, ${mpRestore} MP, and ${energyRestore} Energy.`, [
+    {text:'Advance to next period', action:() => { closeDialog(); advancePeriod(); }},
+    {text:'Just rest', action:closeDialog}
+  ]);
+  updateHUD();
+  cloudSave();
+}
+
+// ===== DARK WIZARD BOSS =====
+const DARK_WIZARD = {
+  name: 'Malachar the Dark',
+  hp: 500, maxHp: 500, mp: 200,
+  power: 60, defense: 30, speed: 25,
+  level: 40,
+  sprite: '#330033',
+  spells: ['shadow_bolt', 'fire_storm', 'banish', 'inferno', 'thunder_strike', 'weaken'],
+  npcId: null
+};
+
+function isDarkWizardSpawned() {
+  return STATE.questChapter === 9 && !STATE.questsCompleted.includes(10) && !STATE.darkWizardDefeated;
+}
+
+function getDarkWizardPos() {
+  // Center of courtyard
+  return { x: 30, y: 34 };
+}
+
+function drawDarkWizard() {
+  if (!isDarkWizardSpawned()) return;
+  const pos = getDarkWizardPos();
+  const sx = (pos.x - camX) * TILE;
+  const sy = (pos.y - camY) * TILE;
+  if (sx < -TILE || sx > canvas.width + TILE || sy < -TILE || sy > canvas.height + TILE) return;
+
+  // Dark aura pulsing
+  ctx.save();
+  ctx.globalAlpha = 0.3 + Math.sin(Date.now() * 0.004) * 0.15;
+  ctx.fillStyle = '#660066';
+  ctx.beginPath();
+  ctx.arc(sx + 16, sy + 16, 24, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+
+  // Dark robes
+  ctx.fillStyle = '#1a001a';
+  ctx.fillRect(sx + 6, sy + 8, 20, 22);
+
+  // Skull-like face
+  ctx.fillStyle = '#ccbbcc';
+  ctx.fillRect(sx + 10, sy + 1, 12, 11);
+  // Red eyes
+  ctx.fillStyle = '#ff0000';
+  ctx.fillRect(sx + 12, sy + 4, 3, 3);
+  ctx.fillRect(sx + 18, sy + 4, 3, 3);
+
+  // Dark crown
+  ctx.fillStyle = '#440044';
+  ctx.fillRect(sx + 8, sy - 2, 16, 4);
+  ctx.fillRect(sx + 10, sy - 5, 3, 5);
+  ctx.fillRect(sx + 15, sy - 4, 3, 4);
+  ctx.fillRect(sx + 20, sy - 5, 3, 5);
+
+  // Name tag
+  ctx.save();
+  ctx.font = 'bold 10px Rajdhani, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#ff00ff';
+  ctx.shadowColor = '#ff00ff';
+  ctx.shadowBlur = 8;
+  ctx.fillText('MALACHAR', sx + 16, sy - 8);
+  ctx.fillStyle = '#ff4444';
+  ctx.font = '8px Rajdhani, sans-serif';
+  ctx.fillText('BOSS', sx + 16, sy - 16);
+  ctx.restore();
+}
+
+function checkDarkWizardInteraction() {
+  if (!isDarkWizardSpawned()) return false;
+  const pos = getDarkWizardPos();
+  const dist = Math.abs(STATE.playerX - pos.x) + Math.abs(STATE.playerY - pos.y);
+  if (dist <= 2) {
+    showDialog('Malachar the Dark',
+      "Foolish child! You dare stand against me? This academy will burn, and you with it! Prepare yourself!",
+      [
+        { text: 'Fight Malachar!', action: () => { closeDialog(); startDarkWizardDuel(); } },
+        { text: 'Not yet...', action: closeDialog }
+      ]
+    );
+    return true;
+  }
+  return false;
+}
+
+function startDarkWizardDuel() {
+  playSound('cast');
+  showNotif('⚔️ BOSS BATTLE: Malachar the Dark! ⚔️');
+  const boss = { ...DARK_WIZARD };
+  // Scale boss with player level
+  boss.hp = Math.max(300, 200 + STATE.level * 10);
+  boss.maxHp = boss.hp;
+  boss.power = 30 + STATE.level * 1.5;
+  initDuel(boss);
+}
+
+// ===== EXPLORE COURTYARD =====
+function exploreCourtyard() {
+  if (STATE.energy < 5) { showNotif('Not enough energy!'); return; }
+  STATE.energy -= 5;
+  playSound('click');
+
+  // Random events
+  let roll = Math.random();
+  if (roll < 0.25) {
+    // Find ingredient
+    let ingr = INGREDIENTS[Math.floor(Math.random() * Math.min(7, INGREDIENTS.length))];
+    addToInventory('ingredient', ingr.id, 1);
+    showDialog('Courtyard', `While exploring, you found: ${ingr.icon} ${ingr.name}!`, [{text:'Nice!', action:closeDialog}]);
+  } else if (roll < 0.45) {
+    // Random encounter
+    triggerRandomEvent();
+  } else if (roll < 0.6) {
+    // Find gold
+    let gold = 5 + Math.floor(Math.random() * 15);
+    STATE.gold += gold;
+    showDialog('Courtyard', `You found ${gold} gold coins hidden under a bench!`, [{text:'Score!', action:closeDialog}]);
+  } else if (roll < 0.75) {
+    // Secret passage hint
+    if (!STATE.secretsFound.includes('secret_passage_hint')) {
+      STATE.secretsFound.push('secret_passage_hint');
+      showDialog('Courtyard', "You notice a strange draft coming from the west wall... There might be a secret passage nearby!", [{text:'Interesting...', action:closeDialog}]);
+      checkQuestProgress();
+    } else {
+      showDialog('Courtyard', "The courtyard is peaceful. Birds chirp and magical butterflies flutter about.", [{text:'Peaceful.', action:closeDialog}]);
+    }
+  } else {
+    showDialog('Courtyard', "You take a pleasant stroll through the courtyard. The magical fountain sparkles with enchanted water.", [{text:'Relaxing!', action:closeDialog}]);
+    STATE.energy = Math.min(STATE.maxEnergy, STATE.energy + 5); // Get energy back for boring event
+  }
+  updateHUD();
+  cloudSave();
+}
+
+// ===== HEADMASTER =====
+function talkToHeadmaster() {
+  playSound('click');
+  let quest = MAIN_QUESTS[STATE.questChapter];
+  if (quest) {
+    showDialog('Headmaster Aldric', quest.desc, [
+      {text:'I accept this challenge!', action:() => { closeDialog(); showNotif('Quest updated!'); }},
+      {text:'Tell me more about the academy.', action:() => {
+        showDialog('Headmaster Aldric', "Arcane Academy has stood for a thousand years. Four houses compete for glory: Pyros, Aquara, Terran, and Zephyr. Each house has its strengths. Study hard, make friends, and beware the Forbidden Tower... dark things lurk there.", [{text:'I understand.', action:closeDialog}]);
+      }}
+    ]);
+  } else {
+    showDialog('Headmaster Aldric', "You have completed all main quests! You are truly the finest wizard to ever grace these halls. You may continue to explore, duel, and master your craft.", [{text:'Thank you, Headmaster.', action:closeDialog}]);
+  }
+}
+
+// ===== FORBIDDEN TOWER =====
+function exploreTower() {
+  if (STATE.energy < 20) { showNotif('Not enough energy!'); return; }
+  STATE.energy -= 20;
+  playSound('click');
+
+  let roll = Math.random();
+  if (roll < 0.3) {
+    // Combat encounter
+    showDialog('Forbidden Tower', "A dark creature emerges from the shadows!", [
+      {text:'Fight!', action:() => {
+        closeDialog();
+        startDuelWithCreature({
+          name:'Shadow Wraith', level:STATE.level + 3, hp:80+STATE.level*5, maxHp:80+STATE.level*5,
+          mp:50, power:12+STATE.level*2, defense:5+STATE.level, speed:8+STATE.level,
+          spells:['shadow_bolt','magic_missile','shield_charm'], sprite:'#440066'
+        });
+      }},
+      {text:'Retreat!', action:closeDialog}
+    ]);
+  } else if (roll < 0.55) {
+    // Find treasure
+    let gold = 20 + Math.floor(Math.random() * 50);
+    STATE.gold += gold;
+    if (Math.random() < 0.3) {
+      let rareIngr = INGREDIENTS.filter(i => i.rarity >= 3);
+      let found = rareIngr[Math.floor(Math.random() * rareIngr.length)];
+      addToInventory('ingredient', found.id, 1);
+      showDialog('Forbidden Tower', `In a dusty chest, you find ${gold} gold and a ${found.icon} ${found.name}!`, [{text:'Excellent!', action:closeDialog}]);
+    } else {
+      showDialog('Forbidden Tower', `You discover a hidden cache with ${gold} gold coins!`, [{text:'Nice!', action:closeDialog}]);
+    }
+  } else if (roll < 0.7) {
+    // Learn about story
+    showDialog('Forbidden Tower', "Ancient inscriptions on the walls speak of a dark wizard who once studied here. He was expelled for forbidden experiments, but swore to return and claim the academy as his own...", [{text:'Ominous...', action:() => { closeDialog(); checkQuestProgress(); }}]);
+  } else {
+    showDialog('Forbidden Tower', "The tower is eerily quiet. Shadows dance on the walls, and you feel a chill run down your spine. Perhaps you should return when you're stronger.", [{text:'Leave', action:closeDialog}]);
+  }
+  updateHUD();
+  cloudSave();
+}
+
+// ===== SCHEDULE =====
+function openSchedule() {
+  playSound('click');
+  let body = document.getElementById('schedule-body');
+  body.innerHTML = `
+    <div style="text-align:center;margin-bottom:12px;color:var(--gold)">Day ${STATE.day} — ${PERIODS[STATE.period]}</div>
+    <div style="margin-bottom:8px;font-size:12px;color:var(--text-dim)">Choose your activity for this period:</div>
+  `;
+
+  const activities = [
+    {icon:'📚',name:'Attend Class',desc:'Learn spells and gain XP in a magic school',action:() => { closePanel('schedule'); showClassChoice(); }},
+    {icon:'📖',name:'Study in Library',desc:'Boost Intelligence, find spell scrolls',action:() => { closePanel('schedule'); studyLibrary(); }},
+    {icon:'⚔️',name:'Practice Dueling',desc:'Fight NPC students for combat XP',action:() => { closePanel('schedule'); startDuel(); }},
+    {icon:'🧪',name:'Brew Potions',desc:'Combine ingredients to make potions',action:() => { closePanel('schedule'); openBrewing(); }},
+    {icon:'🔍',name:'Explore',desc:'Wander the academy, find secrets',action:() => { closePanel('schedule'); exploreCourtyard(); }},
+    {icon:'🛏️',name:'Rest',desc:'Recover energy and mana',action:() => { closePanel('schedule'); rest(); }},
+    {icon:'💬',name:'Socialize',desc:'Talk to NPCs, build relationships',action:() => { closePanel('schedule'); showNotif('Walk around and press E near NPCs to talk!'); }},
+  ];
+
+  activities.forEach(act => {
+    let div = document.createElement('div');
+    div.className = 'schedule-option';
+    div.innerHTML = `<div class="so-icon">${act.icon}</div><div class="so-info"><div class="so-name">${act.name}</div><div class="so-desc">${act.desc}</div></div>`;
+    div.onclick = () => { playSound('click'); act.action(); };
+    body.appendChild(div);
+  });
+
+  body.innerHTML += `<div style="text-align:center;margin-top:12px"><button class="btn" onclick="closePanel('schedule');advancePeriod()">Skip to next period</button></div>`;
+
+  openPanel('schedule');
+}
+
+function showClassChoice() {
+  let body = document.getElementById('schedule-body');
+  body.innerHTML = '<div style="margin-bottom:8px;color:var(--gold)">Choose a class to attend:</div>';
+  const classes = [
+    {id:'elemental',name:'Elemental Magic',icon:'🔥',desc:'Fire, Water, Earth, Air spells'},
+    {id:'darkarts',name:'Dark Arts Defense',icon:'🛡️',desc:'Combat spells and shields'},
+    {id:'potion',name:'Potion Brewing',icon:'🧪',desc:'Potion recipes and theory'},
+    {id:'enchantment',name:'Enchantment',icon:'✨',desc:'Buff and debuff spells'},
+    {id:'divination',name:'Divination',icon:'🔮',desc:'Reveals, foresight, luck'},
+    {id:'arcane',name:'Arcane Theory',icon:'💠',desc:'Boost all spell power'},
+  ];
+  classes.forEach(c => {
+    let div = document.createElement('div');
+    div.className = 'schedule-option';
+    let attended = STATE.classAttendedToday[c.id] ? ' (Already attended today)' : '';
+    div.innerHTML = `<div class="so-icon">${c.icon}</div><div class="so-info"><div class="so-name">${c.name}${attended}</div><div class="so-desc">${c.desc}</div></div>`;
+    div.onclick = () => { closePanel('schedule'); attendClass(c.id); };
+    body.appendChild(div);
+  });
+  openPanel('schedule');
+}
+
+// ===== TIME SYSTEM =====
+function advancePeriod() {
+  STATE.period++;
+  if (STATE.period >= 4) {
+    STATE.period = 0;
+    STATE.day++;
+    STATE.classAttendedToday = {};
+    STATE.npcTalkedToday = {};
+    // Daily energy regen
+    STATE.energy = Math.min(STATE.maxEnergy, STATE.energy + 30);
+    STATE.hp = Math.min(getMaxHp(), STATE.hp + Math.floor(getMaxHp() * 0.2));
+    STATE.mp = Math.min(getMaxMp(), STATE.mp + Math.floor(getMaxMp() * 0.3));
+
+    // Other houses earn some points too
+    Object.keys(STATE.housePoints).forEach(h => {
+      if (h !== STATE.house) STATE.housePoints[h] += Math.floor(Math.random() * 8) + 2;
+    });
+
+    // Random event chance on new day
+    if (Math.random() < 0.3) {
+      setTimeout(() => triggerRandomEvent(), 1000);
+    }
+
+    // Generate side quest if none active
+    if (!STATE.activeSideQuest && Math.random() < 0.4) {
+      generateSideQuest();
+    }
+
+    showNotif(`Day ${STATE.day} begins! A new day at Arcane Academy.`);
+  }
+  updateHUD();
+  cloudSave();
+}
+
+// ===== RANDOM EVENTS =====
+function triggerRandomEvent() {
+  let event = RANDOM_EVENTS[Math.floor(Math.random() * RANDOM_EVENTS.length)];
+
+  switch(event.type) {
+    case 'quiz':
+      showDialog(event.title, event.desc, [
+        {text:'Bring it on!', action:() => {
+          closeDialog();
+          let school = ['elemental','darkarts','potion','enchantment','divination','arcane'][Math.floor(Math.random()*6)];
+          attendClass(school);
+        }},
+        {text:'I\'ll pass', action:closeDialog}
+      ]);
+      break;
+    case 'combat':
+      showDialog(event.title, event.desc, [
+        {text:'Fight!', action:() => {
+          closeDialog();
+          startDuelWithCreature({
+            name:'Dark Creature', level:Math.max(1,STATE.level-1), hp:40+STATE.level*4, maxHp:40+STATE.level*4,
+            mp:30, power:8+STATE.level, defense:3+STATE.level, speed:6+STATE.level,
+            spells:['shadow_bolt','magic_missile'], sprite:'#660044'
+          });
+        }},
+        {text:'Run away!', action:() => { closeDialog(); showNotif('You fled safely.'); }}
+      ]);
+      break;
+    case 'loot':
+      let gold = 10 + Math.floor(Math.random() * 30);
+      STATE.gold += gold;
+      let ingr = INGREDIENTS[Math.floor(Math.random() * INGREDIENTS.length)];
+      addToInventory('ingredient', ingr.id, 1);
+      showDialog(event.title, `${event.desc} You find ${gold} gold and a ${ingr.icon} ${ingr.name}!`, [{text:'Lucky!', action:closeDialog}]);
+      break;
+    case 'bonus':
+      STATE.xp += 30;
+      STATE.energy = Math.min(STATE.maxEnergy, STATE.energy + 20);
+      showDialog(event.title, `${event.desc} +30 XP and +20 Energy!`, [{text:'Wonderful!', action:closeDialog}]);
+      break;
+    case 'check':
+      let myPoints = STATE.housePoints[STATE.house];
+      showDialog(event.title, `${event.desc} Your house (${STATE.house}) has ${myPoints} points. ${myPoints > 50 ? 'The Headmaster nods approvingly!' : 'Keep working harder!'}`, [{text:'Yes, Headmaster.', action:closeDialog}]);
+      break;
+    default:
+      showDialog(event.title, event.desc, [{text:'OK', action:closeDialog}]);
+  }
+  updateHUD();
+}
+
+// ===== SIDE QUESTS =====
+function generateSideQuest() {
+  let template = SIDE_QUEST_TEMPLATES[Math.floor(Math.random() * SIDE_QUEST_TEMPLATES.length)];
+  let quest = JSON.parse(JSON.stringify(template));
+  quest.progress = 0;
+  quest.id = 'side_' + Date.now();
+  STATE.activeSideQuest = quest;
+  showNotif('New side quest: ' + quest.title);
+}
+
+// ===== DUELING SYSTEM =====
+let duelActive = false;
+let duelState = {};
+
+function startDuel() {
+  if (STATE.energy < 15) { showNotif('Not enough energy!'); return; }
+
+  // Pick a random student NPC to duel
+  let students = NPCS.filter(n => n.role === 'student');
+  let opponent = students[Math.floor(Math.random() * students.length)];
+  startDuelWith(opponent);
+}
+
+function startDuelWith(npc) {
+  if (STATE.energy < 15) { showNotif('Not enough energy!'); return; }
+  STATE.energy -= 15;
+
+  let oppLevel = Math.max(1, STATE.level + Math.floor(Math.random() * 5) - 2);
+  let opp = {
+    name: npc.name,
+    level: oppLevel,
+    hp: 60 + oppLevel * 6,
+    maxHp: 60 + oppLevel * 6,
+    mp: 30 + oppLevel * 3,
+    power: 8 + oppLevel * 2,
+    defense: 4 + oppLevel,
+    speed: 5 + oppLevel,
+    spells: ['magic_missile','fireball','ice_shard','shield_charm'].filter(() => Math.random() > 0.3),
+    sprite: npc.sprite,
+    npcId: npc.id
+  };
+  if (opp.spells.length === 0) opp.spells = ['magic_missile'];
+
+  initDuel(opp);
+}
+
+function startDuelWithCreature(creature) {
+  initDuel(creature);
+}
+
+function initDuel(opponent) {
+  duelActive = true;
+  duelState = {
+    playerHp: STATE.hp,
+    playerMaxHp: getMaxHp(),
+    playerMp: STATE.mp,
+    playerMaxMp: getMaxMp(),
+    playerBuffs: [],
+    playerBarrier: 0,
+    oppHp: opponent.hp,
+    oppMaxHp: opponent.maxHp,
+    oppMp: opponent.mp,
+    oppPower: opponent.power,
+    oppDefense: opponent.defense,
+    oppSpeed: opponent.speed,
+    oppSpells: opponent.spells,
+    oppBuffs: [],
+    oppName: opponent.name,
+    oppLevel: opponent.level,
+    oppSprite: opponent.sprite,
+    oppNpcId: opponent.npcId || null,
+    turn: 1,
+    log: [],
+    playerTurn: true,
+    counterActive: false,
+    confuseActive: false,
+    charmActive: false,
+    reviveUsed: false,
+    amplifyActive: false,
+  };
+
+  renderDuel();
+  document.getElementById('duel-panel').style.display = 'flex';
+  playSound('duel_start');
+  duelLog(`Duel begins! ${STATE.name} vs ${opponent.name} (Lv.${opponent.level})`);
+}
+
+function duelLog(msg) {
+  duelState.log.push(msg);
+  updateDuelLog();
+}
+
+function updateDuelLog() {
+  let logEl = document.querySelector('.duel-log');
+  if (logEl) {
+    logEl.innerHTML = duelState.log.map(l => `<div>${l}</div>`).join('');
+    logEl.scrollTop = logEl.scrollHeight;
+  }
+}
+
+function renderDuel() {
+  let dp = document.getElementById('duel-panel');
+  let ds = duelState;
+
+  dp.innerHTML = `
+    <div class="duel-arena">
+      <div class="duel-header">⚔️ DUEL ⚔️</div>
+      <div class="duel-fighters">
+        <div class="duel-fighter">
+          <div class="name" style="color:${HOUSES[STATE.house]?.color||'#fff'}">${STATE.name} (Lv.${STATE.level})</div>
+          <div class="hp-bar-w"><div class="hp-fill" style="width:${(ds.playerHp/ds.playerMaxHp)*100}%;background:linear-gradient(90deg,#ff2222,#ff6644)"></div></div>
+          <div style="font-size:11px;color:var(--text-dim)">HP: ${ds.playerHp}/${ds.playerMaxHp}</div>
+          <div class="mp-bar-w"><div class="mp-fill" style="width:${(ds.playerMp/ds.playerMaxMp)*100}%;background:linear-gradient(90deg,#2244ff,#44ccff)"></div></div>
+          <div style="font-size:11px;color:var(--text-dim)">MP: ${ds.playerMp}/${ds.playerMaxMp}</div>
+          ${ds.playerBuffs.length ? '<div style="font-size:10px;color:#44ff44;margin-top:4px">Buffs: '+ds.playerBuffs.map(b=>b.name).join(', ')+'</div>' : ''}
+          ${ds.playerBarrier > 0 ? '<div style="font-size:10px;color:#aa44ff;margin-top:2px">Barrier: '+ds.playerBarrier+'</div>' : ''}
+        </div>
+        <div class="duel-vs">VS</div>
+        <div class="duel-fighter">
+          <div class="name" style="color:${ds.oppSprite}">${ds.oppName} (Lv.${ds.oppLevel})</div>
+          <div class="hp-bar-w"><div class="hp-fill" style="width:${(ds.oppHp/ds.oppMaxHp)*100}%;background:linear-gradient(90deg,#cc2222,#ff4444)"></div></div>
+          <div style="font-size:11px;color:var(--text-dim)">HP: ${ds.oppHp}/${ds.oppMaxHp}</div>
+          <div style="font-size:11px;color:var(--text-dim)">MP: ${ds.oppMp}</div>
+          ${ds.oppBuffs.length ? '<div style="font-size:10px;color:#ff4444;margin-top:4px">Buffs: '+ds.oppBuffs.map(b=>b.name).join(', ')+'</div>' : ''}
+        </div>
+      </div>
+      <div class="duel-log">${ds.log.map(l=>'<div>'+l+'</div>').join('')}</div>
+      <div class="duel-actions" id="duel-actions"></div>
+    </div>
+  `;
+
+  if (ds.playerTurn && ds.playerHp > 0 && ds.oppHp > 0) {
+    renderDuelActions();
+  }
+}
+
+function renderDuelActions() {
+  let actDiv = document.getElementById('duel-actions');
+  if (!actDiv) return;
+  actDiv.innerHTML = '';
+
+  // Spell buttons
+  STATE.spellsLearned.forEach(spellId => {
+    let spell = ALL_SPELLS.find(s => s.id === spellId);
+    if (!spell) return;
+    let canCast = duelState.playerMp >= spell.manaCost;
+    let btn = document.createElement('button');
+    btn.className = 'btn' + (canCast ? '' : ' disabled');
+    btn.disabled = !canCast;
+    btn.innerHTML = `${spell.icon} ${spell.name} <span style="font-size:10px;color:var(--blue-light)">(${spell.manaCost} MP)</span>`;
+    btn.onclick = () => { if(canCast) playerCastSpell(spell); };
+    actDiv.appendChild(btn);
+  });
+
+  // Defend button
+  let defBtn = document.createElement('button');
+  defBtn.className = 'btn btn-gold';
+  defBtn.textContent = '🛡️ Defend';
+  defBtn.onclick = () => playerDefend();
+  actDiv.appendChild(defBtn);
+
+  // Potion button
+  let potions = STATE.inventory.filter(i => i.type === 'potion' && i.qty > 0);
+  if (potions.length > 0) {
+    let potBtn = document.createElement('button');
+    potBtn.className = 'btn';
+    potBtn.textContent = '🧪 Use Potion';
+    potBtn.onclick = () => showDuelPotions();
+    actDiv.appendChild(potBtn);
+  }
+
+  // Flee button
+  let fleeBtn = document.createElement('button');
+  fleeBtn.className = 'btn btn-danger';
+  fleeBtn.textContent = '🏃 Flee';
+  fleeBtn.onclick = () => fleeDuel();
+  actDiv.appendChild(fleeBtn);
+}
+
+function playerCastSpell(spell) {
+  let ds = duelState;
+  ds.playerMp -= spell.manaCost;
+  ds.playerTurn = false;
+
+  let damage = 0;
+  let power = getTotalStat('power');
+
+  // House bonus
+  if (STATE.house === 'Pyros' && spell.element === 'fire') power *= 1.2;
+  if (STATE.house === 'Aquara' && (spell.type === 'heal' || spell.element === 'water')) power *= 1.2;
+  if (STATE.house === 'Zephyr') power *= 1.0; // speed bonus handled elsewhere
+  if (STATE.house === 'Woofies') power *= 1.7; // 70% buff to ALL damage/healing
+
+  // Amplify potion
+  let ampMult = ds.amplifyActive ? 2 : 1;
+  ds.amplifyActive = false;
+
+  // Power buffs
+  ds.playerBuffs.forEach(b => { if(b.stat === 'power') power += b.val; });
+
+  playSound('cast');
+  spellParticles(STATE.playerX, STATE.playerY, spell.element || 'arcane');
+
+  if (spell.type === 'attack') {
+    damage = Math.floor((spell.damage + power * 0.5) * ampMult);
+    // Apply enemy defense
+    let oppDef = ds.oppDefense;
+    ds.oppBuffs.forEach(b => { if(b.stat === 'defense') oppDef += b.val; });
+    damage = Math.max(1, damage - Math.floor(oppDef * 0.3));
+
+    // Counter spell check
+    if (ds.counterActive) {
+      ds.counterActive = false;
+      duelLog(`${ds.oppName}'s counter reflects the spell!`);
+      ds.playerHp -= Math.floor(damage * 0.5);
+      damage = 0;
+    }
+
+    ds.oppHp -= damage;
+    duelLog(`${STATE.name} casts ${spell.icon} ${spell.name} for ${damage} damage!`);
+
+    // Mana drain special
+    if (spell.id === 'mana_drain') {
+      let drain = 15;
+      ds.oppMp = Math.max(0, ds.oppMp - drain);
+      ds.playerMp = Math.min(ds.playerMaxMp, ds.playerMp + drain);
+      duelLog(`Drained ${drain} mana!`);
+    }
+  } else if (spell.type === 'defense' || spell.type === 'buff') {
+    if (spell.buff) {
+      if (spell.buff.stat === 'barrier') {
+        ds.playerBarrier += spell.buff.val;
+        duelLog(`${STATE.name} creates an Arcane Barrier (${spell.buff.val} absorption)!`);
+      } else {
+        ds.playerBuffs.push({name:spell.name, stat:spell.buff.stat, val:spell.buff.val, dur:spell.buff.dur});
+        duelLog(`${STATE.name} casts ${spell.icon} ${spell.name}! +${spell.buff.val} ${spell.buff.stat} for ${spell.buff.dur} turns.`);
+      }
+    } else {
+      duelLog(`${STATE.name} casts ${spell.icon} ${spell.name}!`);
+    }
+  } else if (spell.type === 'counter') {
+    ds.counterActive = true;
+    duelLog(`${STATE.name} prepares a Counter Spell! Next enemy spell will be reflected.`);
+  } else if (spell.type === 'debuff') {
+    if (spell.id === 'weaken' && spell.debuff) {
+      ds.oppBuffs.push({name:'Weakened', stat:spell.debuff.stat, val:-spell.debuff.val, dur:spell.debuff.dur});
+      duelLog(`${STATE.name} casts Weaken! Enemy loses ${spell.debuff.val} ${spell.debuff.stat} for ${spell.debuff.dur} turns.`);
+    } else if (spell.id === 'confuse') {
+      ds.confuseActive = true;
+      duelLog(`${STATE.name} casts Confuse! Enemy may attack itself.`);
+    } else if (spell.id === 'charm') {
+      ds.charmActive = true;
+      duelLog(`${STATE.name} casts Charm! Enemy will skip next turn.`);
+    } else {
+      duelLog(`${STATE.name} casts ${spell.icon} ${spell.name}!`);
+    }
+  }
+
+  if (ds.oppHp <= 0) {
+    endDuel(true);
+    return;
+  }
+
+  // Process buff durations
+  ds.playerBuffs = ds.playerBuffs.filter(b => { b.dur--; return b.dur > 0; });
+
+  setTimeout(() => opponentTurn(), 800);
+  renderDuel();
+}
+
+function playerDefend() {
+  let ds = duelState;
+  ds.playerTurn = false;
+  ds.playerBuffs.push({name:'Defending', stat:'defense', val:20, dur:1});
+  duelLog(`${STATE.name} takes a defensive stance! +20 Defense this turn.`);
+  // Recover small MP
+  ds.playerMp = Math.min(ds.playerMaxMp, ds.playerMp + 5);
+  setTimeout(() => opponentTurn(), 800);
+  renderDuel();
+}
+
+function showDuelPotions() {
+  let actDiv = document.getElementById('duel-actions');
+  actDiv.innerHTML = '<div style="color:var(--gold);margin-bottom:8px">Choose a potion:</div>';
+  let potions = STATE.inventory.filter(i => i.type === 'potion' && i.qty > 0);
+  potions.forEach(p => {
+    let recipe = RECIPES[p.id];
+    if (!recipe) return;
+    let btn = document.createElement('button');
+    btn.className = 'btn';
+    btn.innerHTML = `${recipe.icon} ${recipe.name} (x${p.qty})`;
+    btn.onclick = () => usePotionInDuel(p.id, recipe);
+    actDiv.appendChild(btn);
+  });
+  let backBtn = document.createElement('button');
+  backBtn.className = 'btn';
+  backBtn.textContent = 'Back';
+  backBtn.onclick = () => renderDuelActions();
+  actDiv.appendChild(backBtn);
+}
+
+function usePotionInDuel(potionId, recipe) {
+  let ds = duelState;
+  let inv = STATE.inventory.find(i => i.type === 'potion' && i.id === potionId);
+  if (!inv || inv.qty <= 0) return;
+  inv.qty--;
+  if (inv.qty <= 0) STATE.inventory = STATE.inventory.filter(i => i !== inv);
+  ds.playerTurn = false;
+
+  if (recipe.type === 'heal') {
+    let heal = Math.min(recipe.val, ds.playerMaxHp - ds.playerHp);
+    ds.playerHp += heal;
+    duelLog(`${STATE.name} drinks ${recipe.icon} ${recipe.name}! Restored ${heal} HP.`);
+  } else if (recipe.type === 'mana') {
+    let restore = Math.min(recipe.val, ds.playerMaxMp - ds.playerMp);
+    ds.playerMp += restore;
+    duelLog(`${STATE.name} drinks ${recipe.icon} ${recipe.name}! Restored ${restore} MP.`);
+  } else if (recipe.type === 'buff') {
+    ds.playerBuffs.push({name:recipe.name, stat:recipe.stat, val:recipe.val, dur:recipe.dur||5});
+    duelLog(`${STATE.name} drinks ${recipe.icon} ${recipe.name}! +${recipe.val} ${recipe.stat}.`);
+  } else if (recipe.val === 'revive') {
+    ds.reviveUsed = false; // Mark that we can auto-revive
+    duelLog(`${STATE.name} drinks ${recipe.icon} ${recipe.name}! Will auto-revive once.`);
+  } else if (recipe.val === 'amplify') {
+    ds.amplifyActive = true;
+    duelLog(`${STATE.name} drinks ${recipe.icon} ${recipe.name}! Next spell deals 2x damage!`);
+  } else if (recipe.type === 'cure') {
+    ds.playerBuffs = ds.playerBuffs.filter(b => b.val > 0);
+    duelLog(`${STATE.name} drinks ${recipe.icon} ${recipe.name}! All debuffs cured.`);
+  }
+
+  playSound('potion');
+  setTimeout(() => opponentTurn(), 800);
+  renderDuel();
+}
+
+function fleeDuel() {
+  let ds = duelState;
+  let speedChance = 0.5 + (STATE.house === 'Zephyr' ? 0.2 : 0);
+  if (Math.random() < speedChance) {
+    duelLog('You fled successfully!');
+    setTimeout(() => {
+      duelActive = false;
+      document.getElementById('duel-panel').style.display = 'none';
+      STATE.hp = ds.playerHp;
+      STATE.mp = ds.playerMp;
+      updateHUD();
+    }, 500);
+  } else {
+    duelLog('Failed to flee!');
+    ds.playerTurn = false;
+    setTimeout(() => opponentTurn(), 800);
+  }
+  renderDuel();
+}
+
+function opponentTurn() {
+  let ds = duelState;
+  if (ds.oppHp <= 0 || ds.playerHp <= 0) return;
+
+  // Charm skip
+  if (ds.charmActive) {
+    ds.charmActive = false;
+    duelLog(`${ds.oppName} is charmed and skips their turn!`);
+    ds.playerTurn = true;
+    renderDuel();
+    return;
+  }
+
+  // Pick a spell
+  let availableSpells = ds.oppSpells.map(id => ALL_SPELLS.find(s => s.id === id)).filter(Boolean);
+  let affordableSpells = availableSpells.filter(s => ds.oppMp >= s.manaCost);
+
+  if (affordableSpells.length === 0) {
+    // Basic attack
+    let damage = Math.max(1, Math.floor(ds.oppPower * 0.8));
+    let playerDef = 0;
+    ds.playerBuffs.forEach(b => { if(b.stat === 'defense') playerDef += b.val; });
+    if (STATE.house === 'Terran') playerDef *= 1.2;
+    if (STATE.house === 'Woofies') playerDef *= 1.7; // 70% defense buff
+    damage = Math.max(1, damage - Math.floor(playerDef * 0.3));
+
+    // Dodge check
+    let dodgeChance = 0;
+    ds.playerBuffs.forEach(b => { if(b.stat === 'dodge') dodgeChance += b.val; });
+    if (STATE.house === 'Woofies') dodgeChance += 15; // 15% extra dodge
+    if (Math.random() * 100 < dodgeChance) {
+      duelLog(`${ds.oppName} attacks but you dodge!`);
+    } else {
+      // Barrier absorption
+      if (ds.playerBarrier > 0) {
+        let absorbed = Math.min(ds.playerBarrier, damage);
+        ds.playerBarrier -= absorbed;
+        damage -= absorbed;
+        if (absorbed > 0) duelLog(`Barrier absorbs ${absorbed} damage!`);
+      }
+      ds.playerHp -= damage;
+      duelLog(`${ds.oppName} attacks for ${damage} damage!`);
+      playSound('hit');
+    }
+  } else {
+    let spell = affordableSpells[Math.floor(Math.random() * affordableSpells.length)];
+    ds.oppMp -= spell.manaCost;
+
+    // Confuse check
+    if (ds.confuseActive && Math.random() < 0.3) {
+      ds.confuseActive = false;
+      let selfDmg = Math.floor(spell.damage * 0.5);
+      ds.oppHp -= selfDmg;
+      duelLog(`${ds.oppName} is confused and hits themselves for ${selfDmg} damage!`);
+    } else {
+      if (spell.type === 'attack') {
+        let damage = Math.floor(spell.damage + ds.oppPower * 0.4);
+        let playerDef = 0;
+        ds.playerBuffs.forEach(b => { if(b.stat === 'defense') playerDef += b.val; });
+        if (STATE.house === 'Terran') playerDef *= 1.2;
+        if (STATE.house === 'Woofies') playerDef *= 1.7;
+        damage = Math.max(1, damage - Math.floor(playerDef * 0.3));
+
+        // Counter spell check
+        if (ds.counterActive) {
+          ds.counterActive = false;
+          let reflected = Math.floor(damage * 0.5);
+          ds.oppHp -= reflected;
+          duelLog(`Counter Spell reflects ${spell.icon} ${spell.name} for ${reflected} damage!`);
+          playSound('cast');
+        } else {
+          // Dodge check
+          let dodgeChance = 0;
+          ds.playerBuffs.forEach(b => { if(b.stat === 'dodge') dodgeChance += b.val; });
+          if (Math.random() * 100 < dodgeChance) {
+            duelLog(`${ds.oppName} casts ${spell.icon} ${spell.name} but you dodge!`);
+          } else {
+            if (ds.playerBarrier > 0) {
+              let absorbed = Math.min(ds.playerBarrier, damage);
+              ds.playerBarrier -= absorbed;
+              damage -= absorbed;
+              if (absorbed > 0) duelLog(`Barrier absorbs ${absorbed} damage!`);
+            }
+            ds.playerHp -= damage;
+            duelLog(`${ds.oppName} casts ${spell.icon} ${spell.name} for ${damage} damage!`);
+            playSound('hit');
+          }
+        }
+      } else if (spell.buff) {
+        ds.oppBuffs.push({name:spell.name, stat:spell.buff.stat, val:spell.buff.val, dur:spell.buff.dur});
+        duelLog(`${ds.oppName} casts ${spell.icon} ${spell.name}!`);
+      }
+    }
+  }
+
+  // Process opponent buff durations
+  ds.oppBuffs = ds.oppBuffs.filter(b => { b.dur--; return b.dur > 0; });
+
+  // Check if player died
+  if (ds.playerHp <= 0) {
+    // Check for Phoenix Elixir revive
+    if (!ds.reviveUsed && STATE.inventory.find(i => i.type === 'potion' && i.id === 'phoenix_elixir' && i.qty > 0)) {
+      ds.reviveUsed = true;
+      ds.playerHp = Math.floor(ds.playerMaxHp * 0.5);
+      duelLog('Phoenix Elixir activates! You are revived with 50% HP!');
+      playSound('levelup');
+    } else {
+      endDuel(false);
+      return;
+    }
+  }
+
+  ds.turn++;
+  ds.playerTurn = true;
+  renderDuel();
+}
+
+function endDuel(won) {
+  let ds = duelState;
+  if (STATE.godMode && !won) {
+    ds.oppHp = 0;
+    won = true;
+  }
+
+  if (won) {
+    let xpGain = 30 + ds.oppLevel * 5;
+    let goldGain = 5 + Math.floor(ds.oppLevel * 2);
+    let hpGain = 5 + Math.floor(ds.oppLevel * 0.5);
+    gainXP(xpGain);
+    STATE.gold += goldGain;
+    addHousePoints(hpGain);
+    STATE.totalDuelsWon++;
+
+    duelLog(`\nVICTORY! +${xpGain} XP, +${goldGain} Gold, +${hpGain} House Points`);
+    playSound('victory');
+
+    // Relationship boost if NPC
+    if (ds.oppNpcId) {
+      STATE.relationships[ds.oppNpcId] = Math.min(100, (STATE.relationships[ds.oppNpcId]||0) + 5);
+    }
+
+    // Quest progress
+    checkQuestProgress();
+  } else {
+    STATE.totalDuelsLost++;
+    duelLog(`\nDEFEAT! Better luck next time.`);
+    addHousePoints(-5);
+    playSound('defeat');
+  }
+
+  STATE.hp = Math.max(1, ds.playerHp);
+  STATE.mp = ds.playerMp;
+
+  renderDuel();
+
+  // Add close button
+  setTimeout(() => {
+    let actDiv = document.getElementById('duel-actions');
+    if (actDiv) {
+      actDiv.innerHTML = `<button class="btn btn-gold" onclick="closeDuel()">Continue</button>`;
+    }
+  }, 500);
+
+  updateHUD();
+  cloudSave();
+}
+
+function closeDuel() {
+  duelActive = false;
+  document.getElementById('duel-panel').style.display = 'none';
+}
+
+// ===== POTION BREWING =====
+function openBrewing() {
+  if (STATE.energy < 10) { showNotif('Not enough energy!'); return; }
+  playSound('click');
+  STATE.currentActivity = 'brewing';
+  renderBrewingPanel();
+  openPanel('brewing');
+}
+
+function renderBrewingPanel() {
+  let body = document.getElementById('brewing-body');
+  let knownRecipes = Object.entries(RECIPES).filter(([id]) => STATE.recipesKnown.includes(id));
+
+  body.innerHTML = `
+    <div style="margin-bottom:12px;color:var(--gold);font-size:14px">Known Recipes (${knownRecipes.length}/${Object.keys(RECIPES).length})</div>
+    <div id="recipe-list"></div>
+    <hr style="border-color:var(--panel-border);margin:12px 0">
+    <div style="color:var(--text-dim);font-size:12px;margin-bottom:8px">Your Ingredients:</div>
+    <div id="ingredient-list"></div>
+  `;
+
+  let recipeList = document.getElementById('recipe-list');
+  knownRecipes.forEach(([id, recipe]) => {
+    let ingredients = recipe.ingredients.map(iid => {
+      let ingr = INGREDIENTS.find(i => i.id === iid);
+      let have = getInventoryCount('ingredient', iid);
+      let need = recipe.ingredients.filter(x => x === iid).length;
+      return `<span style="color:${have >= need ? 'var(--green)' : 'var(--red)'}">${ingr ? ingr.icon : '?'} ${ingr ? ingr.name : iid} (${have}/${need})</span>`;
+    });
+    // De-duplicate display
+    let uniqueIngr = [...new Set(recipe.ingredients)].map(iid => {
+      let ingr = INGREDIENTS.find(i => i.id === iid);
+      let have = getInventoryCount('ingredient', iid);
+      let need = recipe.ingredients.filter(x => x === iid).length;
+      return `<span style="color:${have >= need ? 'var(--green)' : 'var(--red)'}">${ingr ? ingr.icon : '?'} ${ingr ? ingr.name : iid} (${have}/${need})</span>`;
+    });
+    let canBrew = canBrewRecipe(id);
+
+    let div = document.createElement('div');
+    div.className = 'spell-card';
+    div.innerHTML = `
+      <div class="spell-name">${recipe.icon} ${recipe.name}</div>
+      <div class="spell-desc">${recipe.effect}</div>
+      <div style="font-size:11px;margin-top:4px">${uniqueIngr.join(' + ')}</div>
+      <button class="btn btn-sm btn-gold" style="margin-top:6px" ${canBrew?'':'disabled'} onclick="brewPotion('${id}')">Brew</button>
+    `;
+    recipeList.appendChild(div);
+  });
+
+  let ingrList = document.getElementById('ingredient-list');
+  let playerIngredients = STATE.inventory.filter(i => i.type === 'ingredient' && i.qty > 0);
+  if (playerIngredients.length === 0) {
+    ingrList.innerHTML = '<div style="color:var(--text-dim);font-size:12px">No ingredients. Find them by exploring or buy from the Vault.</div>';
+  } else {
+    playerIngredients.forEach(inv => {
+      let ingr = INGREDIENTS.find(i => i.id === inv.id);
+      if (ingr) {
+        ingrList.innerHTML += `<div class="item-card"><div class="item-icon">${ingr.icon}</div><div class="item-info"><div class="item-name">${ingr.name}</div><div class="item-desc">x${inv.qty}</div></div></div>`;
+      }
+    });
+  }
+}
+
+function canBrewRecipe(recipeId) {
+  let recipe = RECIPES[recipeId];
+  if (!recipe) return false;
+  let needed = {};
+  recipe.ingredients.forEach(id => { needed[id] = (needed[id]||0) + 1; });
+  for (let id in needed) {
+    if (getInventoryCount('ingredient', id) < needed[id]) return false;
+  }
+  return true;
+}
+
+function brewPotion(recipeId) {
+  let recipe = RECIPES[recipeId];
+  if (!recipe || !canBrewRecipe(recipeId)) return;
+
+  // Consume ingredients
+  let needed = {};
+  recipe.ingredients.forEach(id => { needed[id] = (needed[id]||0) + 1; });
+  for (let id in needed) {
+    removeFromInventory('ingredient', id, needed[id]);
+  }
+
+  STATE.energy -= 10;
+
+  // Brewing quality based on stats
+  let quality = 'Good';
+  let qualityRoll = Math.random() + getTotalStat('wisdom') * 0.02 + (STATE.schoolMastery.potion || 0) * 0.05;
+  if (qualityRoll > 0.8) quality = 'Excellent';
+  else if (qualityRoll < 0.3) quality = 'Poor';
+
+  addToInventory('potion', recipeId, 1);
+  STATE.schoolMastery.potion = Math.min(10, (STATE.schoolMastery.potion || 0) + 0.2);
+
+  let xpGain = 15 + Math.floor(getTotalStat('wisdom') * 0.3);
+  gainXP(xpGain);
+
+  playSound('potion');
+  showNotif(`Brewed ${recipe.icon} ${recipe.name} (${quality} quality)! +${xpGain} XP`);
+
+  // Quest check
+  checkQuestProgress();
+
+  renderBrewingPanel();
+  updateHUD();
+  cloudSave();
+}
+
+// ===== SHOP =====
+function openShop() {
+  playSound('click');
+  renderShop();
+  openPanel('shop');
+}
+
+function renderShop() {
+  let body = document.getElementById('shop-body');
+  body.innerHTML = `<div style="color:var(--gold);margin-bottom:8px">Gold: ${STATE.gold}</div>
+  <div style="margin-bottom:8px;font-size:13px;color:var(--text-dim)">Artifacts:</div>`;
+
+  ARTIFACTS.forEach(art => {
+    let owned = STATE.equipment[art.slot] === art.id;
+    let canBuy = STATE.gold >= art.price && !owned;
+    let div = document.createElement('div');
+    div.className = 'item-card';
+    div.innerHTML = `
+      <div class="item-icon">${art.icon}</div>
+      <div class="item-info">
+        <div class="item-name">${art.name} ${owned ? '(Equipped)' : ''}</div>
+        <div class="item-desc">${art.desc} — ${art.price} gold</div>
+      </div>
+      ${!owned ? `<button class="btn btn-sm btn-gold" ${canBuy?'':'disabled'} onclick="buyArtifact('${art.id}')">Buy</button>` : ''}
+    `;
+    body.appendChild(div);
+  });
+
+  body.innerHTML += `<hr style="border-color:var(--panel-border);margin:12px 0"><div style="margin-bottom:8px;font-size:13px;color:var(--text-dim)">Ingredients:</div>`;
+  INGREDIENTS.forEach(ingr => {
+    let canBuy = STATE.gold >= ingr.price;
+    let have = getInventoryCount('ingredient', ingr.id);
+    let div = document.createElement('div');
+    div.className = 'item-card';
+    div.innerHTML = `
+      <div class="item-icon">${ingr.icon}</div>
+      <div class="item-info">
+        <div class="item-name">${ingr.name} (have: ${have})</div>
+        <div class="item-desc">${ingr.price} gold</div>
+      </div>
+      <button class="btn btn-sm" ${canBuy?'':'disabled'} onclick="buyIngredient('${ingr.id}')">Buy</button>
+    `;
+    body.appendChild(div);
+  });
+}
+
+function buyArtifact(id) {
+  let art = ARTIFACTS.find(a => a.id === id);
+  if (!art || STATE.gold < art.price) return;
+  STATE.gold -= art.price;
+  STATE.equipment[art.slot] = art.id;
+  playSound('click');
+  showNotif(`Equipped ${art.icon} ${art.name}!`);
+  STATE.maxHp = 100 + (getEquipmentStats().hp || 0);
+  STATE.maxMp = 50 + (getEquipmentStats().mp || 0);
+  renderShop();
+  updateHUD();
+  cloudSave();
+}
+
+function buyIngredient(id) {
+  let ingr = INGREDIENTS.find(i => i.id === id);
+  if (!ingr || STATE.gold < ingr.price) return;
+  STATE.gold -= ingr.price;
+  addToInventory('ingredient', id, 1);
+  playSound('click');
+  showNotif(`Bought ${ingr.icon} ${ingr.name}!`);
+  renderShop();
+  updateHUD();
+  cloudSave();
+}
+
+// ===== INVENTORY MANAGEMENT =====
+function addToInventory(type, id, qty) {
+  let existing = STATE.inventory.find(i => i.type === type && i.id === id);
+  if (existing) {
+    existing.qty += qty;
+  } else {
+    if (STATE.inventory.length >= 20) {
+      showNotif('Inventory full!');
+      return false;
+    }
+    STATE.inventory.push({type, id, qty});
+  }
+  return true;
+}
+
+function removeFromInventory(type, id, qty) {
+  let existing = STATE.inventory.find(i => i.type === type && i.id === id);
+  if (existing) {
+    existing.qty -= qty;
+    if (existing.qty <= 0) STATE.inventory = STATE.inventory.filter(i => i !== existing);
+  }
+}
+
+function getInventoryCount(type, id) {
+  let item = STATE.inventory.find(i => i.type === type && i.id === id);
+  return item ? item.qty : 0;
+}
+
+// ===== RENDER PANELS =====
+function renderInventory() {
+  let body = document.getElementById('inventory-body');
+  body.innerHTML = `<div style="color:var(--text-dim);font-size:12px;margin-bottom:8px">Slots: ${STATE.inventory.length}/20</div>`;
+
+  // Equipment
+  body.innerHTML += '<div style="color:var(--gold);font-size:13px;margin-bottom:6px">Equipment:</div>';
+  for (let slot of ['wand','robe','amulet','ring']) {
+    let equipped = STATE.equipment[slot];
+    let art = equipped ? ARTIFACTS.find(a => a.id === equipped) : null;
+    body.innerHTML += `<div class="item-card"><div class="item-icon">${art ? art.icon : '—'}</div><div class="item-info"><div class="item-name" style="text-transform:capitalize">${slot}: ${art ? art.name : 'Empty'}</div>${art ? '<div class="item-desc">'+art.desc+'</div>' : ''}</div></div>`;
+  }
+
+  body.innerHTML += '<hr style="border-color:var(--panel-border);margin:10px 0"><div style="color:var(--gold);font-size:13px;margin-bottom:6px">Items:</div>';
+
+  if (STATE.inventory.length === 0) {
+    body.innerHTML += '<div style="color:var(--text-dim);font-size:12px">Empty</div>';
+    return;
+  }
+
+  STATE.inventory.forEach(item => {
+    let icon = '?', name = item.id, desc = '';
+    if (item.type === 'ingredient') {
+      let ingr = INGREDIENTS.find(i => i.id === item.id);
+      if (ingr) { icon = ingr.icon; name = ingr.name; }
+    } else if (item.type === 'potion') {
+      let recipe = RECIPES[item.id];
+      if (recipe) { icon = recipe.icon; name = recipe.name; desc = recipe.effect; }
+    }
+    body.innerHTML += `<div class="item-card"><div class="item-icon">${icon}</div><div class="item-info"><div class="item-name">${name} x${item.qty}</div><div class="item-desc">${desc}</div></div></div>`;
+  });
+}
+
+function renderSpellbook() {
+  let body = document.getElementById('spellbook-body');
+  body.innerHTML = '';
+
+  // Group by school
+  let schools = {};
+  STATE.spellsLearned.forEach(id => {
+    let spell = ALL_SPELLS.find(s => s.id === id);
+    if (!spell) return;
+    if (!schools[spell.school]) schools[spell.school] = [];
+    schools[spell.school].push(spell);
+  });
+
+  let schoolNames = {elemental:'Elemental',darkarts:'Dark Arts',enchantment:'Enchantment',divination:'Divination',arcane:'Arcane Theory'};
+
+  for (let school in schools) {
+    body.innerHTML += `<div style="color:var(--gold);font-size:13px;margin:8px 0 4px;text-transform:uppercase;letter-spacing:1px">${schoolNames[school]||school}</div>`;
+    schools[school].forEach(spell => {
+      let isHotbar = STATE.hotbar.includes(spell.id);
+      let card = document.createElement('div');
+      card.className = 'spell-card';
+      card.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div>
+            <div class="spell-name">${spell.icon} ${spell.name}</div>
+            <div class="spell-school">${spell.school} ${spell.element ? '— '+spell.element : ''}</div>
+          </div>
+          <button class="btn btn-sm ${isHotbar?'btn-gold':''}" onclick="assignToHotbar('${spell.id}')">${isHotbar?'★ Hotbar':'+ Hotbar'}</button>
+        </div>
+        <div class="spell-desc">${spell.desc}</div>
+        <div class="spell-cost">Mana: ${spell.manaCost} | ${spell.damage ? 'Dmg: '+spell.damage : spell.buff ? 'Buff: +'+spell.buff.val+' '+spell.buff.stat : spell.type}</div>
+      `;
+      body.appendChild(card);
+    });
+  }
+
+  if (STATE.spellsLearned.length === 0) {
+    body.innerHTML = '<div style="color:var(--text-dim);font-size:13px;text-align:center;margin-top:20px">No spells learned yet. Attend classes to learn spells!</div>';
+  }
+}
+
+function assignToHotbar(spellId) {
+  let idx = STATE.hotbar.indexOf(spellId);
+  if (idx >= 0) {
+    STATE.hotbar[idx] = null;
+  } else {
+    let empty = STATE.hotbar.indexOf(null);
+    if (empty >= 0) {
+      STATE.hotbar[empty] = spellId;
+    } else {
+      // Replace first slot
+      STATE.hotbar[0] = spellId;
+    }
+  }
+  renderSpellbook();
+  updateHUD();
+}
+
+function renderQuests() {
+  let body = document.getElementById('quests-body');
+  body.innerHTML = '';
+
+  // Main quest
+  body.innerHTML += '<div style="color:var(--gold);font-size:14px;margin-bottom:8px">Main Story</div>';
+  let currentQuest = MAIN_QUESTS[STATE.questChapter];
+  if (currentQuest) {
+    body.innerHTML += `
+      <div class="spell-card" style="border-color:var(--gold-dim)">
+        <div class="spell-name">Chapter ${currentQuest.id}: ${currentQuest.title}</div>
+        <div class="spell-desc">${currentQuest.desc}</div>
+        <div style="font-size:11px;color:var(--cyan);margin-top:4px">Objectives:</div>
+        ${currentQuest.objectives.map(o => `<div style="font-size:12px;color:var(--text-dim)">• ${o}</div>`).join('')}
+        <div style="font-size:11px;color:var(--green);margin-top:4px">Rewards: ${currentQuest.rewards.xp} XP, ${currentQuest.rewards.gold} Gold, ${currentQuest.rewards.housePoints} House Points</div>
+      </div>
+    `;
+  } else {
+    body.innerHTML += '<div style="color:var(--text-dim);font-size:12px">All main quests completed!</div>';
+  }
+
+  // Completed quests
+  if (STATE.questsCompleted.length > 0) {
+    body.innerHTML += '<div style="color:var(--text-dim);font-size:13px;margin-top:12px;margin-bottom:4px">Completed:</div>';
+    STATE.questsCompleted.forEach(id => {
+      let q = MAIN_QUESTS.find(mq => mq.id === id);
+      if (q) body.innerHTML += `<div style="font-size:12px;color:#44ff44;margin-bottom:2px">✓ Ch.${q.id}: ${q.title}</div>`;
+    });
+  }
+
+  // Side quest
+  if (STATE.activeSideQuest) {
+    body.innerHTML += `<hr style="border-color:var(--panel-border);margin:10px 0"><div style="color:var(--gold);font-size:14px;margin-bottom:8px">Side Quest</div>`;
+    let sq = STATE.activeSideQuest;
+    body.innerHTML += `
+      <div class="spell-card">
+        <div class="spell-name">${sq.title}</div>
+        <div class="spell-desc">${sq.desc.replace('{n}',sq.n).replace('{item}',sq.item||'').replace('{spell}',sq.spell||'')}</div>
+        <div style="font-size:11px;color:var(--cyan);margin-top:4px">Progress: ${sq.progress}/${sq.n}</div>
+      </div>
+    `;
+  }
+}
+
+function renderStats() {
+  let body = document.getElementById('stats-body');
+  let eq = getEquipmentStats();
+  body.innerHTML = `
+    <div style="text-align:center;margin-bottom:12px">
+      <div style="font-family:Cinzel;font-size:18px;color:var(--gold)">${STATE.name}</div>
+      <div style="font-size:12px;color:var(--text-dim)">${getRank(STATE.level)} — Level ${STATE.level}</div>
+      <div style="font-size:12px;color:${HOUSES[STATE.house]?.color||'#fff'}">House ${STATE.house}</div>
+    </div>
+    <div style="font-size:13px;margin-bottom:4px;color:var(--gold)">Stats:</div>
+    ${Object.entries(STATE.stats).map(([stat,val]) => {
+      let bonus = eq[stat] || 0;
+      return `<div style="display:flex;justify-content:space-between;font-size:13px;padding:3px 0;border-bottom:1px solid #ffffff0a"><span style="text-transform:capitalize">${stat}</span><span style="color:var(--gold)">${val}${bonus?` <span style="color:var(--green)">+${bonus}</span>`:''}</span></div>`;
+    }).join('')}
+    ${STATE.statPoints > 0 ? `<div style="color:var(--green);margin-top:8px;font-size:12px">Stat points available: ${STATE.statPoints}</div>
+    <div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:4px">
+      ${Object.keys(STATE.stats).map(s => `<button class="btn btn-sm" onclick="allocateStat('${s}')">+1 ${s}</button>`).join('')}
+    </div>` : ''}
+    <hr style="border-color:var(--panel-border);margin:10px 0">
+    <div style="font-size:13px;margin-bottom:4px;color:var(--gold)">School Mastery:</div>
+    ${Object.entries(STATE.schoolMastery).map(([school,val]) => `<div style="display:flex;justify-content:space-between;font-size:12px;padding:2px 0"><span style="text-transform:capitalize">${school}</span><span style="color:var(--purple-light)">${val.toFixed(1)}/10</span></div>`).join('')}
+    <hr style="border-color:var(--panel-border);margin:10px 0">
+    <div style="font-size:12px;color:var(--text-dim)">Duels Won: ${STATE.totalDuelsWon} | Lost: ${STATE.totalDuelsLost}</div>
+    <div style="font-size:12px;color:var(--text-dim)">Spells Learned: ${STATE.spellsLearned.length}/${ALL_SPELLS.length}</div>
+    <div style="font-size:12px;color:var(--text-dim)">Recipes Known: ${STATE.recipesKnown.length}/${Object.keys(RECIPES).length}</div>
+  `;
+}
+
+function allocateStat(stat) {
+  if (STATE.statPoints <= 0) return;
+  STATE.statPoints--;
+  STATE.stats[stat]++;
+  renderStats();
+  updateHUD();
+  cloudSave();
+}
+
+function renderHouseRankings() {
+  let body = document.getElementById('house-body');
+  let sorted = Object.entries(STATE.housePoints).sort((a,b) => b[1] - a[1]);
+  body.innerHTML = `<div style="text-align:center;margin-bottom:12px;color:var(--gold);font-family:Cinzel;font-size:16px">House Rankings — Year ${Math.ceil(STATE.day / 30)}</div>`;
+  sorted.forEach(([house, points], idx) => {
+    let h = HOUSES[house];
+    let isPlayer = house === STATE.house;
+    body.innerHTML += `
+      <div style="display:flex;align-items:center;gap:10px;padding:10px;margin-bottom:6px;background:${isPlayer?'#ffd70011':'#1a0a2e'};border:1px solid ${h.color}44;border-radius:6px">
+        <div style="font-size:20px;color:${h.color};font-weight:700;width:28px;text-align:center">#${idx+1}</div>
+        <div style="font-size:24px">${h.icon}</div>
+        <div style="flex:1">
+          <div style="font-weight:700;color:${h.color}">${house} ${isPlayer?'(You)':''}</div>
+          <div style="font-size:12px;color:var(--text-dim)">${h.element}</div>
+        </div>
+        <div style="font-size:18px;color:var(--gold);font-weight:700">${points} pts</div>
+      </div>
+    `;
+  });
+}
+
+function renderFullMap() {
+  let fc = document.getElementById('fullmap-canvas');
+  let fctx = fc.getContext('2d');
+  let s = Math.min(fc.width / MAP_W, fc.height / MAP_H);
+
+  fctx.fillStyle = '#0d0221';
+  fctx.fillRect(0, 0, fc.width, fc.height);
+
+  for (let y = 0; y < MAP_H; y++) {
+    for (let x = 0; x < MAP_W; x++) {
+      let t = MAP[y][x];
+      if (t === 1) fctx.fillStyle = '#1a0a3a';
+      else if (t === 3) fctx.fillStyle = '#2244aa';
+      else if (t === 4) fctx.fillStyle = '#1a4a2a';
+      else if (t === 2) fctx.fillStyle = '#6a5a3a';
+      else if (t === 9) fctx.fillStyle = '#2a0a1a';
+      else fctx.fillStyle = '#3a2a5a';
+      fctx.fillRect(x * s, y * s, s, s);
+    }
+  }
+
+  // Room labels
+  fctx.font = '8px Rajdhani';
+  fctx.fillStyle = '#ffd700aa';
+  fctx.textAlign = 'center';
+  for (let name in ROOMS) {
+    let r = ROOMS[name];
+    fctx.fillText(ROOM_LABELS[name]||name, r.cx * s, r.cy * s);
+  }
+
+  // Player
+  fctx.fillStyle = '#ffffff';
+  fctx.fillRect(STATE.playerX * s - 2, STATE.playerY * s - 2, 5, 5);
+
+  // NPCs
+  NPCS.forEach(npc => {
+    let np = npcPositions[npc.id];
+    if (np) {
+      fctx.fillStyle = npc.sprite;
+      fctx.fillRect(np.x * s - 1, np.y * s - 1, 3, 3);
+    }
+  });
+  fctx.textAlign = 'left';
+}
+
+function gainGold(amount) {
+  if (STATE.house === 'Woofies') amount = Math.floor(amount * 1.7);
+  STATE.gold += amount;
+}
+
+// ===== XP & LEVELING =====
+function gainXP(amount) {
+  if (STATE.house === 'Woofies') amount = Math.floor(amount * 1.7);
+  STATE.xp += amount;
+  while (STATE.xp >= STATE.xpToNext && STATE.level < 50) {
+    STATE.xp -= STATE.xpToNext;
+    STATE.level++;
+    STATE.xpToNext = xpForLevel(STATE.level);
+    STATE.statPoints += 3;
+    STATE.maxHp += 8;
+    STATE.maxMp += 4;
+    STATE.maxEnergy += 2;
+    STATE.hp = getMaxHp();
+    STATE.mp = getMaxMp();
+    STATE.energy = STATE.maxEnergy;
+
+    playSound('levelup');
+    showNotif(`Level Up! You are now Level ${STATE.level} — ${getRank(STATE.level)}! +3 stat points`);
+
+    // Learn spells at level thresholds
+    ALL_SPELLS.forEach(spell => {
+      if (spell.level === STATE.level && !STATE.spellsLearned.includes(spell.id)) {
+        STATE.spellsLearned.push(spell.id);
+        showNotif(`New spell available: ${spell.icon} ${spell.name}!`);
+      }
+    });
+
+    // Unlock tower at level 15
+    if (STATE.level >= 15 && !STATE.towerUnlocked) {
+      STATE.towerUnlocked = true;
+      showNotif('The Forbidden Tower is now accessible!');
+    }
+
+    // Unlock recipes
+    if (STATE.level >= 5 && !STATE.recipesKnown.includes('strength_elixir')) STATE.recipesKnown.push('strength_elixir');
+    if (STATE.level >= 7 && !STATE.recipesKnown.includes('speed_tonic')) STATE.recipesKnown.push('speed_tonic');
+    if (STATE.level >= 10 && !STATE.recipesKnown.includes('luck_brew')) STATE.recipesKnown.push('luck_brew');
+    if (STATE.level >= 12 && !STATE.recipesKnown.includes('invisibility_draught')) STATE.recipesKnown.push('invisibility_draught');
+    if (STATE.level >= 8 && !STATE.recipesKnown.includes('fire_resistance')) STATE.recipesKnown.push('fire_resistance');
+    if (STATE.level >= 8 && !STATE.recipesKnown.includes('ice_resistance')) STATE.recipesKnown.push('ice_resistance');
+    if (STATE.level >= 6 && !STATE.recipesKnown.includes('antidote')) STATE.recipesKnown.push('antidote');
+    if (STATE.level >= 9 && !STATE.recipesKnown.includes('concentration_draught')) STATE.recipesKnown.push('concentration_draught');
+    if (STATE.level >= 15 && !STATE.recipesKnown.includes('mega_heal')) STATE.recipesKnown.push('mega_heal');
+    if (STATE.level >= 15 && !STATE.recipesKnown.includes('mana_surge')) STATE.recipesKnown.push('mana_surge');
+    if (STATE.level >= 14 && !STATE.recipesKnown.includes('berserker_brew')) STATE.recipesKnown.push('berserker_brew');
+    if (STATE.level >= 20 && !STATE.recipesKnown.includes('phoenix_elixir')) STATE.recipesKnown.push('phoenix_elixir');
+    if (STATE.level >= 18 && !STATE.recipesKnown.includes('arcane_amplifier')) STATE.recipesKnown.push('arcane_amplifier');
+  }
+  updateHUD();
+}
+
+function addHousePoints(pts) {
+  STATE.housePoints[STATE.house] = Math.max(0, (STATE.housePoints[STATE.house]||0) + pts);
+}
+
+// ===== QUEST PROGRESS =====
+function advanceQuest() {
+  if (STATE.questChapter < MAIN_QUESTS.length) {
+    // Already on a quest, just update tracker
+    updateHUD();
+  }
+}
+
+function checkQuestProgress() {
+  let quest = MAIN_QUESTS[STATE.questChapter];
+  if (!quest) return;
+
+  let completed = false;
+  switch(quest.id) {
+    case 1: // Explore 3 rooms, attend class, learn spell
+      let roomsVisited = STATE.secretsFound.filter(s => s.startsWith('visited_')).length;
+      if (roomsVisited >= 3 && Object.keys(STATE.classAttendedToday).length > 0 && STATE.spellsLearned.length >= 1) completed = true;
+      break;
+    case 2: // Win a duel
+      if (STATE.totalDuelsWon >= 1) completed = true;
+      break;
+    case 3: // Find hidden book
+      if (STATE.secretsFound.includes('hidden_book')) completed = true;
+      break;
+    case 4: // Talk to 3 NPCs, search courtyard, find passage
+      let npcsTalked = Object.keys(STATE.npcTalkedToday).filter(k => !k.startsWith('_')).length;
+      if (npcsTalked >= 3 && STATE.secretsFound.includes('secret_passage_hint')) completed = true;
+      break;
+    case 5: // Defeat 3 dark creatures
+      if (STATE.totalDuelsWon >= 4) completed = true; // 1 from ch2 + 3 more
+      break;
+    case 6: // Brew a Phoenix Elixir (or just brew any advanced potion since recipe might not be known yet)
+      if (STATE.schoolMastery.potion >= 2) completed = true;
+      break;
+    case 7: // Explore forbidden tower
+      if (STATE.towerUnlocked && STATE.secretsFound.includes('visited_forbidden_tower')) completed = true;
+      break;
+    case 8: // Gather clues
+      if (STATE.totalDuelsWon >= 8) completed = true;
+      break;
+    case 9: // Defend academy — defeat Malachar in the courtyard
+      if (STATE.darkWizardDefeated) completed = true;
+      break;
+    case 10: // Final duel
+      if (STATE.level >= 30 && STATE.totalDuelsWon >= 15) completed = true;
+      break;
+  }
+
+  if (completed) {
+    completeQuest(quest);
+  }
+}
+
+function completeQuest(quest) {
+  if (STATE.questsCompleted.includes(quest.id)) return;
+  STATE.questsCompleted.push(quest.id);
+  STATE.questChapter++;
+
+  gainXP(quest.rewards.xp);
+  STATE.gold += quest.rewards.gold;
+  addHousePoints(quest.rewards.housePoints);
+
+  if (quest.rewards.spell && !STATE.spellsLearned.includes(quest.rewards.spell)) {
+    STATE.spellsLearned.push(quest.rewards.spell);
+    let spell = ALL_SPELLS.find(s => s.id === quest.rewards.spell);
+    if (spell) showNotif(`Learned ${spell.icon} ${spell.name}!`);
+  }
+
+  playSound('levelup');
+  showNotif(`Quest Complete: ${quest.title}! +${quest.rewards.xp} XP, +${quest.rewards.gold} Gold`);
+
+  // Next quest dialog
+  let nextQuest = MAIN_QUESTS[STATE.questChapter];
+  if (nextQuest) {
+    setTimeout(() => {
+      showDialog('Headmaster Aldric', `Well done! Your next challenge: "${nextQuest.title}" — ${nextQuest.desc}`, [{text:'I accept!', action:closeDialog}]);
+    }, 2000);
+  } else {
+    setTimeout(() => {
+      showDialog('Headmaster Aldric', "Incredible! You have completed all trials and proven yourself the greatest wizard Arcane Academy has ever seen. You are now a true Archmage!", [{text:'Thank you, Headmaster!', action:closeDialog}]);
+    }, 2000);
+  }
+
+  updateHUD();
+  cloudSave();
+}
+
+// ===== SOUND SYSTEM (Web Audio API) =====
+let audioCtx = null;
+function getAudioCtx() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  return audioCtx;
+}
+
+function playSound(type) {
+  try {
+    let ctx = getAudioCtx();
+    let osc = ctx.createOscillator();
+    let gain = ctx.createGain();
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    gain.gain.value = 0.08;
+
+    switch(type) {
+      case 'click':
+        osc.frequency.value = 600;
+        osc.type = 'sine';
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.1);
+        osc.start(ctx.currentTime);
+        osc.stop(ctx.currentTime + 0.1);
+        break;
+      case 'step':
+        osc.frequency.value = 150 + Math.random() * 50;
+        osc.type = 'triangle';
+        gain.gain.value = 0.03;
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.05);
+        osc.start(ctx.currentTime);
+        osc.stop(ctx.currentTime + 0.05);
+        break;
+      case 'cast':
+        osc.frequency.value = 300;
+        osc.type = 'sawtooth';
+        osc.frequency.exponentialRampToValueAtTime(1200, ctx.currentTime + 0.2);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.3);
+        osc.start(ctx.currentTime);
+        osc.stop(ctx.currentTime + 0.3);
+        break;
+      case 'hit':
+        osc.frequency.value = 200;
+        osc.type = 'square';
+        osc.frequency.exponentialRampToValueAtTime(50, ctx.currentTime + 0.15);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.15);
+        osc.start(ctx.currentTime);
+        osc.stop(ctx.currentTime + 0.15);
+        break;
+      case 'levelup':
+        gain.gain.value = 0.06;
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(400, ctx.currentTime);
+        osc.frequency.setValueAtTime(500, ctx.currentTime + 0.1);
+        osc.frequency.setValueAtTime(600, ctx.currentTime + 0.2);
+        osc.frequency.setValueAtTime(800, ctx.currentTime + 0.3);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.5);
+        osc.start(ctx.currentTime);
+        osc.stop(ctx.currentTime + 0.5);
+        break;
+      case 'victory':
+        gain.gain.value = 0.06;
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(523, ctx.currentTime);
+        osc.frequency.setValueAtTime(659, ctx.currentTime + 0.15);
+        osc.frequency.setValueAtTime(784, ctx.currentTime + 0.3);
+        osc.frequency.setValueAtTime(1047, ctx.currentTime + 0.45);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.7);
+        osc.start(ctx.currentTime);
+        osc.stop(ctx.currentTime + 0.7);
+        break;
+      case 'defeat':
+        gain.gain.value = 0.06;
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(400, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(100, ctx.currentTime + 0.5);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.5);
+        osc.start(ctx.currentTime);
+        osc.stop(ctx.currentTime + 0.5);
+        break;
+      case 'potion':
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(300, ctx.currentTime);
+        osc.frequency.setValueAtTime(500, ctx.currentTime + 0.1);
+        osc.frequency.setValueAtTime(400, ctx.currentTime + 0.2);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.3);
+        osc.start(ctx.currentTime);
+        osc.stop(ctx.currentTime + 0.3);
+        break;
+      case 'duel_start':
+        gain.gain.value = 0.06;
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(200, ctx.currentTime);
+        osc.frequency.setValueAtTime(400, ctx.currentTime + 0.15);
+        osc.frequency.setValueAtTime(300, ctx.currentTime + 0.3);
+        osc.frequency.setValueAtTime(600, ctx.currentTime + 0.45);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.6);
+        osc.start(ctx.currentTime);
+        osc.stop(ctx.currentTime + 0.6);
+        break;
+      case 'door':
+        osc.frequency.value = 200;
+        osc.type = 'triangle';
+        gain.gain.value = 0.04;
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.15);
+        osc.start(ctx.currentTime);
+        osc.stop(ctx.currentTime + 0.15);
+        break;
+    }
+  } catch(e) {}
+}
+
+// ===== ADMIN PANEL =====
+document.addEventListener('keydown', e => {
+  if (e.code === 'Digit0') {
+    e.preventDefault();
+    let ap = document.getElementById('admin-panel');
+    ap.style.display = ap.style.display === 'block' ? 'none' : 'block';
+  }
+});
+
+function adminAction(action) {
+  switch(action) {
+    case 'maxStats':
+      Object.keys(STATE.stats).forEach(s => STATE.stats[s] = 99);
+      showNotif('[ADMIN] All stats maxed!');
+      break;
+    case 'gold':
+      STATE.gold += 9999;
+      showNotif('[ADMIN] +9999 Gold!');
+      break;
+    case 'allSpells':
+      ALL_SPELLS.forEach(s => { if(!STATE.spellsLearned.includes(s.id)) STATE.spellsLearned.push(s.id); });
+      showNotif('[ADMIN] All spells learned!');
+      break;
+    case 'maxLevel':
+      STATE.level = 50;
+      STATE.xp = 0;
+      STATE.xpToNext = xpForLevel(50);
+      STATE.maxHp = 500;
+      STATE.maxMp = 250;
+      STATE.hp = 500;
+      STATE.mp = 250;
+      STATE.towerUnlocked = true;
+      STATE.recipesKnown = Object.keys(RECIPES);
+      showNotif('[ADMIN] Level set to 50!');
+      break;
+    case 'completeQuest':
+      if (STATE.questChapter < MAIN_QUESTS.length) {
+        completeQuest(MAIN_QUESTS[STATE.questChapter]);
+        showNotif('[ADMIN] Quest completed!');
+      }
+      break;
+    case 'fullInventory':
+      INGREDIENTS.forEach(i => addToInventory('ingredient', i.id, 10));
+      Object.keys(RECIPES).forEach(r => addToInventory('potion', r, 5));
+      showNotif('[ADMIN] Inventory filled!');
+      break;
+    case 'godMode':
+      STATE.godMode = !STATE.godMode;
+      showNotif(`[ADMIN] God Mode ${STATE.godMode ? 'ON' : 'OFF'}`);
+      break;
+    case 'skipDay':
+      STATE.period = 3;
+      advancePeriod();
+      showNotif('[ADMIN] Skipped to next day!');
+      break;
+    case 'unlockTower':
+      STATE.towerUnlocked = true;
+      showNotif('[ADMIN] Forbidden Tower unlocked!');
+      break;
+    case 'reset':
+      if (confirm('Reset all game progress?')) {
+        localStorage.removeItem('arcane_academy_credentials');
+        location.reload();
+      }
+      return;
+  }
+  updateHUD();
+  cloudSave();
+}
+
+// ===== SAVE GAME =====
+function saveGame() {
+  try {
+    localStorage.setItem('arcane_academy_save', JSON.stringify(STATE));
+    cloudSave();
+    showNotif('Game saved!');
+  } catch(e) { showNotif('Save failed!'); }
+}
+
+function loadLocalSave() {
+  try {
+    const raw = localStorage.getItem('arcane_academy_save');
+    if (!raw) return false;
+    const data = JSON.parse(raw);
+    if (data && data.name) { Object.assign(STATE, data); return true; }
+  } catch(e) {}
+  return false;
+}
+
+// ===== CLOUD SAVE/LOAD =====
+async function cloudSave() {
+  if (!cloudUser) return;
+  const creds = JSON.parse(localStorage.getItem('arcane_academy_credentials') || '{}');
+  if (!creds.pin) return;
+  try {
+    await fetch(LOGIN_API + '/account/save', {
+      method: 'PUT', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ username: cloudUser, pin: creds.pin, saveData: JSON.stringify(STATE) })
+    });
+  } catch(e) {}
+}
+
+// ===== LOGIN HANDLERS =====
+function startGameFromLogin() {
+  document.getElementById('login-screen').style.display = 'none';
+  // Try loading local save if no cloud data
+  if (!STATE.created) loadLocalSave();
+  buildMap();
+  initNPCPositions();
+  if (STATE.created) {
+    gameStarted = true;
+    document.getElementById('hud').style.display = '';
+    document.getElementById('hud-bottom').style.display = '';
+    document.getElementById('minimap').style.display = '';
+    updateHUD();
+  } else {
+    showCharacterCreation();
+  }
+  requestAnimationFrame(gameLoop);
+}
+
+document.getElementById('btn-login').addEventListener('click', async () => {
+  const user = document.getElementById('login-user').value.trim();
+  const pin = document.getElementById('login-pin').value.trim();
+  const msg = document.getElementById('login-msg');
+  if (!user || !pin) { msg.textContent = 'Enter username and PIN'; return; }
+  msg.textContent = 'Connecting...'; msg.style.color = '#ffb000';
+  try {
+    const res = await fetch(LOGIN_API + '/account/login', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({username:user, pin:pin})
+    });
+    const data = await res.json();
+    if (res.ok && !data.error) {
+      cloudUser = user;
+      localStorage.setItem('arcane_academy_credentials', JSON.stringify({username:user, pin:pin}));
+      if (data.saveData) {
+        try {
+          const cloud = typeof data.saveData === 'string' ? JSON.parse(data.saveData) : data.saveData;
+          if (cloud && cloud.name !== undefined) Object.assign(STATE, cloud);
+        } catch(e) {}
+      }
+      startGameFromLogin();
+    } else {
+      msg.textContent = data.error || 'Login failed'; msg.style.color = '#ff3333';
+    }
+  } catch(e) { msg.textContent = 'Connection error'; msg.style.color = '#ff3333'; }
+});
+
+document.getElementById('btn-signup').addEventListener('click', async () => {
+  const user = document.getElementById('login-user').value.trim();
+  const pin = document.getElementById('login-pin').value.trim();
+  const msg = document.getElementById('login-msg');
+  if (!user || !pin) { msg.textContent = 'Enter username and PIN'; return; }
+  if (pin.length < 4) { msg.textContent = 'PIN must be 4-8 digits'; return; }
+  msg.textContent = 'Creating account...'; msg.style.color = '#ffb000';
+  try {
+    const res = await fetch(LOGIN_API + '/account/signup', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({username:user, pin:pin})
+    });
+    const data = await res.json();
+    if (res.ok && !data.error) {
+      cloudUser = user;
+      localStorage.setItem('arcane_academy_credentials', JSON.stringify({username:user, pin:pin}));
+      startGameFromLogin();
+    } else {
+      msg.textContent = data.error || 'Signup failed'; msg.style.color = '#ff3333';
+    }
+  } catch(e) { msg.textContent = 'Connection error'; msg.style.color = '#ff3333'; }
+});
+
+document.getElementById('btn-guest').addEventListener('click', () => {
+  startGameFromLogin();
+});
+
+// Auto-login
+(function() {
+  const creds = localStorage.getItem('arcane_academy_credentials');
+  if (creds) {
+    try {
+      const c = JSON.parse(creds);
+      if (c.username && c.pin) {
+        cloudUser = c.username;
+        fetch(LOGIN_API + '/account/login', {
+          method:'POST', headers:{'Content-Type':'application/json'},
+          body: JSON.stringify(c)
+        }).then(r => r.json()).then(data => {
+          if (!data.error && data.saveData) {
+            try { const cloud = typeof data.saveData === 'string' ? JSON.parse(data.saveData) : data.saveData; if (cloud && cloud.name !== undefined) Object.assign(STATE, cloud); } catch(e) {}
+          }
+        }).catch(() => {});
+        startGameFromLogin();
+        return;
+      }
+    } catch(e) {}
+  }
+
+  // Generate login particles
+  let pContainer = document.getElementById('login-particles');
+  for (let i = 0; i < 30; i++) {
+    let span = document.createElement('span');
+    span.style.left = Math.random() * 100 + '%';
+    span.style.animationDuration = (5 + Math.random() * 10) + 's';
+    span.style.animationDelay = Math.random() * 5 + 's';
+    span.style.background = ['#7b2ff7','#ffd700','#4fc3f7','#ff4422'][Math.floor(Math.random()*4)];
+    pContainer.appendChild(span);
+  }
+})();
+
+// Cloud save every 60 seconds
+setInterval(() => {
+  if (STATE.created) { try { localStorage.setItem('arcane_academy_save', JSON.stringify(STATE)); } catch(e) {} }
+  if (cloudUser) cloudSave();
+}, 60000);
+
+// ===== SPELL COMBO SYSTEM =====
+const SPELL_COMBOS = [
+  {spells:['fireball','wind_slash'],name:'Fire Tornado',damage:45,element:'fire',desc:'Fire + Wind = devastating vortex!',icon:'🌪️🔥'},
+  {spells:['ice_shard','thunder_strike'],name:'Electrocute',damage:60,element:'water',desc:'Water + Lightning = shocking combo!',icon:'⚡❄️'},
+  {spells:['fireball','ice_shard'],name:'Steam Blast',damage:35,element:'arcane',desc:'Fire + Ice = scalding steam!',icon:'♨️'},
+  {spells:['rock_throw','wind_slash'],name:'Sandstorm',damage:40,element:'earth',desc:'Earth + Air = blinding sandstorm!',icon:'🏜️'},
+  {spells:['earthquake','fireball'],name:'Volcanic Eruption',damage:55,element:'fire',desc:'Earth + Fire = erupting magma!',icon:'🌋'},
+  {spells:['blizzard','tornado'],name:'Ice Storm',damage:50,element:'water',desc:'Blizzard + Tornado = frozen tempest!',icon:'🌨️🌪️'},
+  {spells:['shadow_bolt','arcane_surge'],name:'Void Blast',damage:65,element:'dark',desc:'Shadow + Arcane = void energy!',icon:'🕳️'},
+  {spells:['strengthen','fireball'],name:'Empowered Fireball',damage:40,element:'fire',desc:'Buff + Attack = amplified destruction!',icon:'💪🔥'},
+];
+let lastSpellCast = null;
+
+function checkCombo(currentSpell) {
+  if (!lastSpellCast) { lastSpellCast = currentSpell.id; return null; }
+  let combo = SPELL_COMBOS.find(c =>
+    (c.spells[0]===lastSpellCast && c.spells[1]===currentSpell.id) ||
+    (c.spells[1]===lastSpellCast && c.spells[0]===currentSpell.id)
+  );
+  lastSpellCast = currentSpell.id;
+  return combo;
+}
+
+// ===== ENHANCED NPC SCHEDULE & BEHAVIORS =====
+const NPC_CHAT_LINES = {
+  kind: ["What a wonderful day!", "Have you tried the library? So many great books!", "Be careful in the Forbidden Tower...", "I heard there's a secret passage near the courtyard."],
+  competitive: ["Think you can beat me? Ha!", "I've been training all day.", "My fire spells are getting stronger!", "The dueling arena awaits!"],
+  studious: ["Did you know that arcane theory improves all spells?", "I just discovered a new potion recipe!", "Knowledge is the greatest magic.", "The library has a restricted section, did you know?"],
+  adventurous: ["Let's go explore the tower!", "I found something weird behind the library.", "Life's too short to just study!", "The courtyard has hidden treasure spots!"],
+  bully: ["Watch it.", "Don't get in my way.", "I could beat you with one spell.", "Your house is going to lose."],
+  wise: ["Magic requires patience, young one.", "Every element has a weakness and a strength.", "The path to power is through understanding.", "Listen to the magic around you."],
+  strict: ["Practice makes perfect. No shortcuts.", "Dark arts defense is the most important class.", "Constant vigilance!", "I expect excellence from all my students."],
+  eccentric: ["Bubble bubble! What shall we brew today?", "Did you know moonwort grows best on Tuesdays?", "Mix, stir, heat! The order matters!", "I once turned a frog into a potion... or was it the other way around?"],
+  mysterious: ["The stars foretold your arrival...", "I see great challenges in your future.", "Not all secrets are meant to be found.", "The tower holds more than anyone suspects."],
+  authoritative: ["Order must be maintained.", "The academy depends on every student.", "House unity is paramount.", "Your potential is impressive."],
+  friendly: ["Hey! Want to swap ingredients?", "I've got some extra Crystal Dust if you need it!", "Trading is the best way to get rare stuff!", "Check out what I found!"],
+  loner: ["...", "Leave me alone.", "I prefer the company of books.", "There's something wrong with this academy."],
+  cheerful: ["This is going to be the best year ever!", "LOOK at my new fire trick!", "Let's go! Adventure awaits!", "You're awesome!"],
+  caring: ["Are you feeling okay?", "I can heal that if you need.", "The garden needs love too.", "Everyone deserves kindness."],
+  bold: ["The wind is on our side!", "No challenge is too great!", "Storm's coming... and so am I!", "Together we'll conquer anything!"],
+};
+
+// NPC ambient actions (displayed when walking near them)
+function getNPCAmbientAction(npc) {
+  let period = STATE.period;
+  let loc = npc.schedule[period];
+  const actions = {
+    elemental: ['studying a spell book', 'practicing elemental magic', 'taking notes'],
+    darkarts: ['practicing shield charms', 'dueling practice dummies', 'reviewing defense techniques'],
+    potion: ['stirring a cauldron', 'examining ingredients', 'reading a recipe'],
+    enchantment: ['enchanting a quill', 'practicing buff spells', 'meditating'],
+    divination: ['gazing into a crystal ball', 'reading tarot cards', 'meditating deeply'],
+    arcane: ['reading ancient tomes', 'channeling arcane energy', 'writing formulas'],
+    library: ['reading intently', 'searching through shelves', 'taking notes furiously'],
+    courtyard: ['sitting by the fountain', 'chatting with friends', 'practicing spells outdoors'],
+    dueling: ['warming up for a duel', 'watching other duels', 'practicing combat stances'],
+    dormitory: ['resting', 'organizing belongings', 'sleeping'],
+    headmaster: ['in a meeting', 'reviewing documents', 'consulting with staff'],
+  };
+  let acts = actions[loc] || ['walking around'];
+  return acts[Math.floor(Math.random() * acts.length)];
+}
+
+// ===== EXPANDED EXPLORATION SYSTEM =====
+const EXPLORATION_EVENTS = [
+  // Grand Hall events
+  {room:'grand_hall',text:'The notice board has a new announcement: "Annual Spell-Casting Competition next week!"',type:'info'},
+  {room:'grand_hall',text:'Enchanted candles float overhead, casting dancing shadows on the stone walls.',type:'flavor'},
+  {room:'grand_hall',text:'You notice a loose stone tile... underneath is a small pouch with 15 gold!',type:'loot',gold:15},
+  {room:'grand_hall',text:'A ghost drifts through the hall, leaving a trail of icy mist.',type:'flavor'},
+  // Library events
+  {room:'library',text:'A book flies off the shelf and opens to a page about ancient wards. +2 Intelligence!',type:'stat',stat:'intelligence',val:1},
+  {room:'library',text:'You find a crumpled note: "The password to the restricted section is spoken in Elvish..."',type:'clue'},
+  {room:'library',text:'An enchanted bookmark leads you to a passage about spell combos!',type:'info'},
+  // Courtyard events
+  {room:'courtyard',text:'A magical butterfly lands on your hand. Its wings shimmer with arcane runes.',type:'flavor'},
+  {room:'courtyard',text:'You discover a hidden herb garden behind the fountain! Found 2 Red Herbs.',type:'item',item:'red_herb',qty:2},
+  {room:'courtyard',text:'Storm clouds briefly gather and disperse, leaving behind a Wind Leaf.',type:'item',item:'wind_leaf',qty:1},
+  {room:'courtyard',text:'An elderly ghost tells tales of the academy\'s founding. +10 XP for listening.',type:'xp',xp:10},
+  // Dormitory events
+  {room:'dormitory',text:'Your roommate left a Mana Potion on your nightstand with a note: "Good luck today!"',type:'potion',potion:'mana_potion'},
+  {room:'dormitory',text:'You find 8 gold coins under your mattress. Must have been there a while.',type:'loot',gold:8},
+  // Corridor events
+  {room:null,text:'A painting on the wall winks at you. You could swear it moved.',type:'flavor'},
+  {room:null,text:'The torches in the corridor flicker in a pattern. Is it a code?',type:'clue'},
+  {room:null,text:'You trip on a loose stone and find a Crystal Dust underneath!',type:'item',item:'crystal_dust',qty:1},
+  {room:null,text:'A draft from a hidden vent carries the scent of exotic ingredients.',type:'flavor'},
+  {room:null,text:'Ghostly laughter echoes down the corridor. The academy truly is alive with magic.',type:'flavor'},
+];
+
+function triggerExplorationEvent() {
+  let room = getRoomAt(STATE.playerX, STATE.playerY);
+  let applicable = EXPLORATION_EVENTS.filter(e => e.room === room || e.room === null);
+  if (applicable.length === 0) return;
+  let event = applicable[Math.floor(Math.random() * applicable.length)];
+
+  let msg = event.text;
+  switch(event.type) {
+    case 'loot':
+      STATE.gold += event.gold;
+      msg += ` (+${event.gold} gold)`;
+      break;
+    case 'stat':
+      STATE.stats[event.stat] += event.val;
+      break;
+    case 'item':
+      addToInventory('ingredient', event.item, event.qty);
+      break;
+    case 'xp':
+      gainXP(event.xp);
+      break;
+    case 'potion':
+      addToInventory('potion', event.potion, 1);
+      break;
+  }
+  showNotif(msg, 3000);
+  updateHUD();
+}
+
+// Trigger exploration events randomly while walking
+let explorationCooldown = 0;
+let _origHandleMovement = handleMovement;
+handleMovement = function(timestamp) {
+  let prevX = STATE.playerX, prevY = STATE.playerY;
+  _origHandleMovement(timestamp);
+  if (STATE.playerX !== prevX || STATE.playerY !== prevY) {
+    explorationCooldown--;
+    if (explorationCooldown <= 0 && Math.random() < 0.02) {
+      triggerExplorationEvent();
+      explorationCooldown = 30; // Don't trigger too often
+    }
+  }
+};
+
+// ===== ENHANCED POTION BREWING MINI-GAME =====
+let brewingMiniGameActive = false;
+let brewingSteps = [];
+let brewingCurrentStep = 0;
+let brewingTimer = null;
+let brewingQuality = 100;
+
+function startBrewingMiniGame(recipeId) {
+  let recipe = RECIPES[recipeId];
+  if (!recipe) return;
+  brewingMiniGameActive = true;
+  brewingCurrentStep = 0;
+  brewingQuality = 100;
+
+  // Generate random steps
+  const stepTypes = ['heat','stir_left','stir_right','add','wait','cool'];
+  brewingSteps = [];
+  let numSteps = 3 + Math.floor(recipe.ingredients.length * 1.5);
+  for (let i = 0; i < numSteps; i++) {
+    brewingSteps.push({
+      type: stepTypes[Math.floor(Math.random() * stepTypes.length)],
+      done: false,
+      timeLimit: 4000 // 4 seconds per step
+    });
+  }
+
+  renderBrewingMiniGame(recipeId);
+}
+
+function renderBrewingMiniGame(recipeId) {
+  let body = document.getElementById('brewing-body');
+  let step = brewingSteps[brewingCurrentStep];
+  let stepLabels = {
+    heat: '🔥 Heat the cauldron! (Press H)',
+    stir_left: '↶ Stir counter-clockwise! (Press A)',
+    stir_right: '↷ Stir clockwise! (Press D)',
+    add: '✨ Add ingredient! (Press E)',
+    wait: '⏳ Wait patiently... (Press Space)',
+    cool: '❄️ Cool the mixture! (Press C)',
+  };
+  let stepKeys = {heat:'h',stir_left:'a',stir_right:'d',add:'e',wait:' ',cool:'c'};
+
+  body.innerHTML = `
+    <div style="text-align:center">
+      <div style="font-size:48px;margin-bottom:12px">🧪</div>
+      <div style="color:var(--gold);font-size:16px;margin-bottom:8px">Brewing in progress...</div>
+      <div style="font-size:14px;margin-bottom:4px">Step ${brewingCurrentStep + 1} of ${brewingSteps.length}</div>
+      <div style="font-size:20px;color:var(--cyan);margin:16px 0;padding:12px;background:#1a0a2e;border-radius:8px;border:2px solid var(--purple-light)">${stepLabels[step.type]}</div>
+      <div style="margin-bottom:8px">
+        <div style="font-size:12px;color:var(--text-dim)">Quality: ${brewingQuality}%</div>
+        <div style="width:200px;height:8px;background:#1a0a2e;border-radius:4px;margin:4px auto;overflow:hidden">
+          <div style="width:${brewingQuality}%;height:100%;background:${brewingQuality>60?'var(--green)':brewingQuality>30?'var(--gold)':'var(--red)'};border-radius:4px;transition:width .3s"></div>
+        </div>
+      </div>
+      <div id="brew-timer" style="font-size:12px;color:var(--text-dim)"></div>
+    </div>
+  `;
+
+  // Set up key listener for this step
+  let keyRequired = stepKeys[step.type];
+  let timerStart = Date.now();
+
+  if (brewingTimer) clearInterval(brewingTimer);
+  brewingTimer = setInterval(() => {
+    let elapsed = Date.now() - timerStart;
+    let remaining = Math.max(0, step.timeLimit - elapsed);
+    let timerEl = document.getElementById('brew-timer');
+    if (timerEl) timerEl.textContent = `Time: ${(remaining/1000).toFixed(1)}s`;
+    if (remaining <= 0) {
+      clearInterval(brewingTimer);
+      brewingQuality -= 20;
+      brewingCurrentStep++;
+      if (brewingCurrentStep >= brewingSteps.length || brewingQuality <= 0) {
+        finishBrewingMiniGame(recipeId);
+      } else {
+        renderBrewingMiniGame(recipeId);
+      }
+    }
+  }, 100);
+
+  // One-time key handler
+  let handler = (e) => {
+    if (e.key.toLowerCase() === keyRequired || (keyRequired === ' ' && e.key === ' ')) {
+      document.removeEventListener('keydown', handler);
+      clearInterval(brewingTimer);
+      playSound('potion');
+      step.done = true;
+      brewingCurrentStep++;
+      if (brewingCurrentStep >= brewingSteps.length) {
+        finishBrewingMiniGame(recipeId);
+      } else {
+        renderBrewingMiniGame(recipeId);
+      }
+    } else if (e.key.toLowerCase() !== keyRequired && !['shift','control','alt','meta','tab','escape'].includes(e.key.toLowerCase())) {
+      // Wrong key!
+      brewingQuality -= 10;
+      playSound('hit');
+      showNotif('Wrong key! Quality decreased.');
+      let qEl = body.querySelector('[style*="Quality"]');
+      // Just visual feedback
+    }
+  };
+  document.addEventListener('keydown', handler);
+
+  // Store handler ref for cleanup
+  window._brewHandler = handler;
+}
+
+function finishBrewingMiniGame(recipeId) {
+  brewingMiniGameActive = false;
+  if (window._brewHandler) {
+    document.removeEventListener('keydown', window._brewHandler);
+    window._brewHandler = null;
+  }
+  if (brewingTimer) { clearInterval(brewingTimer); brewingTimer = null; }
+
+  let recipe = RECIPES[recipeId];
+  let quality = brewingQuality > 80 ? 'Excellent' : brewingQuality > 50 ? 'Good' : 'Poor';
+  let qualityMult = quality === 'Excellent' ? 1.5 : quality === 'Good' ? 1.0 : 0.5;
+
+  if (brewingQuality <= 0) {
+    showNotif('Brewing failed! The potion exploded.');
+    playSound('hit');
+  } else {
+    addToInventory('potion', recipeId, 1);
+    let xpGain = Math.floor((15 + getTotalStat('wisdom') * 0.3) * qualityMult);
+    gainXP(xpGain);
+    STATE.schoolMastery.potion = Math.min(10, (STATE.schoolMastery.potion || 0) + 0.2 * qualityMult);
+    playSound('levelup');
+    showNotif(`Brewed ${recipe.icon} ${recipe.name} (${quality})! +${xpGain} XP`);
+    checkQuestProgress();
+  }
+
+  renderBrewingPanel();
+  updateHUD();
+  cloudSave();
+}
+
+// ===== ENHANCED DUEL SYSTEM — Combo Support =====
+let _origPlayerCast = playerCastSpell;
+playerCastSpell = function(spell) {
+  let combo = checkCombo(spell);
+  if (combo && duelState.playerMp >= spell.manaCost) {
+    // Execute combo instead!
+    let ds = duelState;
+    ds.playerMp -= spell.manaCost;
+    ds.playerTurn = false;
+
+    let damage = Math.floor(combo.damage + getTotalStat('power') * 0.6);
+    let oppDef = ds.oppDefense;
+    ds.oppBuffs.forEach(b => { if(b.stat === 'defense') oppDef += b.val; });
+    damage = Math.max(1, damage - Math.floor(oppDef * 0.2));
+
+    ds.oppHp -= damage;
+
+    playSound('cast');
+    spellParticles(STATE.playerX, STATE.playerY, combo.element);
+    duelLog(`✨ COMBO: ${combo.icon} ${combo.name}! ${combo.desc} ${damage} damage!`);
+
+    if (ds.oppHp <= 0) { endDuel(true); return; }
+    ds.playerBuffs = ds.playerBuffs.filter(b => { b.dur--; return b.dur > 0; });
+    setTimeout(() => opponentTurn(), 800);
+    renderDuel();
+    return;
+  }
+  _origPlayerCast(spell);
+};
+
+// ===== ENHANCED CLASS SYSTEM — Multiple lesson types =====
+const CLASS_ACTIVITIES = {
+  elemental: [
+    {type:'lecture',title:'The Four Elements',content:'Fire represents passion and destruction. Water embodies adaptability and healing. Earth symbolizes strength and stability. Air channels freedom and speed. Understanding these principles is key to elemental mastery.'},
+    {type:'practice',title:'Spell Practice',content:'Focus your mana and channel it through your wand. Visualize the element taking shape. Feel the energy flow from your core through your arm and into reality.'},
+    {type:'demonstration',title:'Professor\'s Demonstration',content:'Watch carefully as I demonstrate the proper form. Notice how the wrist flicks at the end — that\'s what gives the spell its spiral trajectory.'},
+  ],
+  darkarts: [
+    {type:'lecture',title:'Shield Fundamentals',content:'A shield is only as strong as the caster\'s concentration. The key is to maintain the shield shape in your mind while simultaneously tracking incoming threats.'},
+    {type:'practice',title:'Counter-Spell Drills',content:'Timing is everything with counter-spells. You must detect the incoming spell\'s frequency and match it with an opposing wave. Too early and it dissipates, too late and it hits you.'},
+    {type:'demonstration',title:'Dark Creature Defenses',content:'Dark creatures feed on fear. The first defense is always mental — stay calm, stay focused. Then apply your shield charm with conviction.'},
+  ],
+  potion: [
+    {type:'lecture',title:'Ingredient Properties',content:'Every ingredient has a magical signature. Red Herbs resonate with healing frequencies. Crystal Dust amplifies any reaction. Learning these signatures lets you create recipes intuitively.'},
+    {type:'practice',title:'Brewing Technique',content:'Temperature control is critical. A healing potion brewed too hot becomes a mild poison. Stir clockwise for buffs, counter-clockwise for curses. Timing between additions matters enormously.'},
+    {type:'demonstration',title:'Advanced Techniques',content:'Professor Felix demonstrates a triple-ingredient simultaneous addition — a technique that requires precise timing but produces far more potent results.'},
+  ],
+  enchantment: [
+    {type:'lecture',title:'The Nature of Enchantment',content:'Enchantment works by temporarily rewriting the magical properties of a target. Unlike elemental magic, which creates energy, enchantment redirects existing energy.'},
+    {type:'practice',title:'Buff Casting',content:'To strengthen an ally, you must first sense their magical aura, then weave your spell into it. The stronger the rapport, the more effective the enchantment.'},
+    {type:'demonstration',title:'Advanced Enchantments',content:'Watch as I enchant this ordinary stone to float. The key is maintaining a constant mana flow — enchantments require sustained concentration.'},
+  ],
+  divination: [
+    {type:'lecture',title:'Paths of Fate',content:'The future is not a single path but a web of possibilities. Divination allows you to see the most likely threads. The more powerful the diviner, the further they can see.'},
+    {type:'practice',title:'Scrying Practice',content:'Clear your mind. Focus on the surface of the water. Let your consciousness expand beyond the physical. What do you see? Trust your inner eye.'},
+    {type:'demonstration',title:'Reading the Signs',content:'Professor Oracle reads the movements of stars on an enchanted ceiling map, predicting tomorrow\'s weather and the outcome of an upcoming duel.'},
+  ],
+  arcane: [
+    {type:'lecture',title:'Mana Theory',content:'Mana flows through all living things and can be channeled through study and practice. The more you understand about mana circulation, the more efficiently you can cast spells.'},
+    {type:'practice',title:'Raw Mana Manipulation',content:'Feel the mana in your core. Now, without forming it into a spell, push it outward. This exercise strengthens your mana channels and increases your maximum MP over time.'},
+    {type:'demonstration',title:'Universal Spell Enhancement',content:'By understanding arcane theory, every spell you cast becomes more efficient. Less mana wasted, more energy directed at the target.'},
+  ],
+};
+
+// ===== EXPANDED NPC RELATIONSHIP EFFECTS =====
+function getRelationshipLevel(npcId) {
+  let rel = STATE.relationships[npcId] || 0;
+  if (rel >= 75) return 'Best Friend';
+  if (rel >= 50) return 'Good Friend';
+  if (rel >= 25) return 'Friendly';
+  if (rel >= 0) return 'Neutral';
+  if (rel >= -25) return 'Unfriendly';
+  if (rel >= -50) return 'Hostile';
+  return 'Enemy';
+}
+
+function getRelationshipColor(npcId) {
+  let rel = STATE.relationships[npcId] || 0;
+  if (rel >= 50) return '#44ff44';
+  if (rel >= 25) return '#aaffaa';
+  if (rel >= 0) return '#aaaaaa';
+  if (rel >= -25) return '#ffaa44';
+  return '#ff4444';
+}
+
+// ===== NPC RELATIONSHIP PANEL =====
+// Add to the NPC talk dialog
+let _origTalkToNPC = talkToNPC;
+talkToNPC = function(npc) {
+  playSound('click');
+  let rel = STATE.relationships[npc.id] || 0;
+  let relLevel = getRelationshipLevel(npc.id);
+  let greeting = npc.dialog.greet;
+  if (rel >= 50) greeting = npc.dialog.friend || greeting;
+  if (rel <= -25) greeting = "Hmph. What do you want?";
+
+  STATE.npcTalkedToday[npc.id] = true;
+  checkQuestProgress();
+
+  if (!STATE.npcTalkedToday['_rel_' + npc.id]) {
+    STATE.npcTalkedToday['_rel_' + npc.id] = true;
+    STATE.relationships[npc.id] = Math.min(100, (STATE.relationships[npc.id]||0) + 3);
+  }
+
+  // Ambient action
+  let ambient = getNPCAmbientAction(npc);
+
+  let options = [{text:'Goodbye.', action:closeDialog}];
+
+  // Gift option if we have ingredients
+  if (STATE.inventory.some(i => i.type === 'ingredient' && i.qty > 0)) {
+    options.unshift({text:'Give a gift', action:() => {
+      let firstIngr = STATE.inventory.find(i => i.type === 'ingredient' && i.qty > 0);
+      if (firstIngr) {
+        removeFromInventory('ingredient', firstIngr.id, 1);
+        STATE.relationships[npc.id] = Math.min(100, (STATE.relationships[npc.id]||0) + 8);
+        let ingr = INGREDIENTS.find(i => i.id === firstIngr.id);
+        showDialog(npc.name, `Oh, a ${ingr?ingr.name:'gift'} for me? How thoughtful! Thank you!`, [{text:'You\'re welcome!', action:closeDialog}]);
+      }
+    }});
+  }
+
+  // Random chat line based on personality
+  let chatLines = NPC_CHAT_LINES[npc.personality] || NPC_CHAT_LINES.kind;
+  let randomChat = chatLines[Math.floor(Math.random() * chatLines.length)];
+
+  // Duel option for students
+  if (npc.role === 'student') {
+    options.unshift({text:'Want to duel?', action:() => {
+      closeDialog();
+      startDuelWith(npc);
+    }});
+  }
+
+  // Quest info
+  if (npc.dialog.quest && Math.random() < 0.5) {
+    options.unshift({text:'Any tips?', action:() => {
+      showDialog(npc.name, npc.dialog.quest, [{text:'Thanks!', action:closeDialog}]);
+    }});
+  }
+
+  // Trade with Pip
+  if (npc.id === 'pip') {
+    options.unshift({text:'Want to trade?', action:() => {
+      closeDialog();
+      showNotif('Pip gives you 2 Crystal Dust!');
+      addToInventory('ingredient','crystal_dust',2);
+      STATE.relationships.pip = Math.min(100, (STATE.relationships.pip||0) + 5);
+    }});
+  }
+
+  // Hint from high-relationship NPCs
+  if (rel >= 40) {
+    options.unshift({text:'Any secrets?', action:() => {
+      let hints = [
+        "I heard there's a hidden room behind the library bookshelves.",
+        "The Headmaster keeps powerful spell scrolls in his office.",
+        "If you combine spells in duels, they create combos! Try Fire + Wind!",
+        "The Forbidden Tower has the best loot, but watch out for Shadow Wraiths.",
+        "Brewing potions during Potion class gives bonus XP.",
+        "The courtyard fountain sometimes drops rare ingredients at night.",
+        "Study Arcane Theory — it boosts ALL your spells!",
+      ];
+      showDialog(npc.name, hints[Math.floor(Math.random() * hints.length)], [{text:'Good to know!', action:closeDialog}]);
+    }});
+  }
+
+  let relColor = getRelationshipColor(npc.id);
+  let houseStr = npc.house ? ` (${npc.house})` : '';
+  showDialog(npc.name, `${greeting}\n\n<span style="font-size:11px;color:${relColor}">[${relLevel}]${houseStr} — ${npc.name} is ${ambient}.</span>\n\n"${randomChat}"`, options);
+};
+
+// Fix the dialog text to support HTML
+let _origShowDialog = showDialog;
+showDialog = function(name, text, options) {
+  let db = document.getElementById('dialog-box');
+  document.getElementById('dialog-name').textContent = name;
+  document.getElementById('dialog-text').innerHTML = text.replace(/\n/g, '<br>');
+  let optDiv = document.getElementById('dialog-options');
+  optDiv.innerHTML = '';
+  if (options && options.length > 0) {
+    options.forEach(opt => {
+      let btn = document.createElement('div');
+      btn.className = 'dialog-opt';
+      btn.textContent = opt.text;
+      btn.onclick = () => { playSound('click'); if(opt.action) opt.action(); };
+      optDiv.appendChild(btn);
+    });
+  } else {
+    let btn = document.createElement('div');
+    btn.className = 'dialog-opt';
+    btn.textContent = 'Continue';
+    btn.onclick = () => closeDialog();
+    optDiv.appendChild(btn);
+  }
+  db.style.display = 'block';
+};
+
+// ===== ITEM DROP TABLE FOR DUELS =====
+const DUEL_DROPS = [
+  {item:'red_herb',weight:20,type:'ingredient'},
+  {item:'blue_moss',weight:20,type:'ingredient'},
+  {item:'crystal_dust',weight:15,type:'ingredient'},
+  {item:'green_herb',weight:15,type:'ingredient'},
+  {item:'iron_root',weight:8,type:'ingredient'},
+  {item:'wind_leaf',weight:8,type:'ingredient'},
+  {item:'four_leaf',weight:5,type:'ingredient'},
+  {item:'stone_bark',weight:5,type:'ingredient'},
+  {item:'moon_dew',weight:2,type:'ingredient'},
+  {item:'shadow_essence',weight:1,type:'ingredient'},
+  {item:'phoenix_feather',weight:0.5,type:'ingredient'},
+];
+
+function rollDuelDrop() {
+  let totalWeight = DUEL_DROPS.reduce((s,d) => s + d.weight, 0);
+  let roll = Math.random() * totalWeight;
+  let acc = 0;
+  for (let drop of DUEL_DROPS) {
+    acc += drop.weight;
+    if (roll < acc) return drop;
+  }
+  return DUEL_DROPS[0];
+}
+
+// Enhance endDuel to include drops
+let _origEndDuel = endDuel;
+endDuel = function(won) {
+  let ds = duelState;
+  if (STATE.godMode && !won) { ds.oppHp = 0; won = true; }
+
+  if (won) {
+    let xpGain = 30 + ds.oppLevel * 5;
+    let goldGain = 5 + Math.floor(ds.oppLevel * 2);
+    let hpGain = 5 + Math.floor(ds.oppLevel * 0.5);
+    gainXP(xpGain);
+    STATE.gold += goldGain;
+    addHousePoints(hpGain);
+    STATE.totalDuelsWon++;
+
+    let dropMsg = '';
+    if (Math.random() < 0.4 + getTotalStat('luck') * 0.01) {
+      let drop = rollDuelDrop();
+      addToInventory(drop.type, drop.item, 1);
+      let ingr = INGREDIENTS.find(i => i.id === drop.item);
+      dropMsg = ` Item drop: ${ingr ? ingr.icon + ' ' + ingr.name : drop.item}!`;
+    }
+
+    duelLog(`\nVICTORY! +${xpGain} XP, +${goldGain} Gold, +${hpGain} House Points.${dropMsg}`);
+    playSound('victory');
+
+    if (ds.oppNpcId) {
+      STATE.relationships[ds.oppNpcId] = Math.min(100, (STATE.relationships[ds.oppNpcId]||0) + 5);
+    }
+
+    // Dark Wizard boss defeat
+    if (ds.oppName === 'Malachar the Dark' && !STATE.darkWizardDefeated) {
+      STATE.darkWizardDefeated = true;
+      showNotif('🔥 MALACHAR DEFEATED! The academy is saved! 🔥');
+      gainXP(500);
+      STATE.gold += 500;
+      addHousePoints(50);
+      saveGame();
+    }
+
+    checkQuestProgress();
+  } else {
+    STATE.totalDuelsLost++;
+    duelLog(`\nDEFEAT! Better luck next time.`);
+    addHousePoints(-5);
+    playSound('defeat');
+  }
+
+  STATE.hp = Math.max(1, ds.playerHp);
+  STATE.mp = ds.playerMp;
+
+  renderDuel();
+
+  setTimeout(() => {
+    let actDiv = document.getElementById('duel-actions');
+    if (actDiv) {
+      actDiv.innerHTML = `<button class="btn btn-gold" onclick="closeDuel()">Continue</button>`;
+    }
+  }, 500);
+
+  lastSpellCast = null;
+  updateHUD();
+  cloudSave();
+};
+
+// ===== YEAR-END CEREMONY =====
+function checkYearEnd() {
+  if (STATE.day > 0 && STATE.day % 30 === 0 && STATE.period === 0) {
+    let sorted = Object.entries(STATE.housePoints).sort((a,b) => b[1] - a[1]);
+    let winner = sorted[0];
+    let isWinner = winner[0] === STATE.house;
+
+    let msg = `The school year has ended! House Rankings:\n\n`;
+    sorted.forEach(([house, pts], idx) => {
+      msg += `#${idx+1} ${HOUSES[house].icon} ${house}: ${pts} points${house===STATE.house?' (You)':''}\n`;
+    });
+    msg += `\n${isWinner ? 'YOUR HOUSE WINS! 🏆 +100 Gold, +200 XP!' : `${winner[0]} wins this year. Better luck next time!`}`;
+
+    if (isWinner) {
+      STATE.gold += 100;
+      gainXP(200);
+    }
+
+    showDialog('Headmaster Aldric', msg, [{text:'Next year begins!', action:closeDialog}]);
+  }
+}
+
+// Hook into period advance
+let _origAdvancePeriod = advancePeriod;
+advancePeriod = function() {
+  _origAdvancePeriod();
+  checkYearEnd();
+};
+
+// ===== AMBIENT SOUND SYSTEM =====
+let ambientInterval = null;
+function startAmbientSounds() {
+  if (ambientInterval) return;
+  ambientInterval = setInterval(() => {
+    if (!gameStarted || duelActive) return;
+    let room = getRoomAt(STATE.playerX, STATE.playerY);
+    if (room === 'potion' || room === 'potion_lab') {
+      // Bubbling
+      try {
+        let ctx = getAudioCtx();
+        let osc = ctx.createOscillator();
+        let gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.type = 'sine';
+        osc.frequency.value = 200 + Math.random() * 300;
+        gain.gain.value = 0.015;
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.1);
+        osc.start(ctx.currentTime);
+        osc.stop(ctx.currentTime + 0.1);
+      } catch(e) {}
+    }
+    if (room === 'library') {
+      // Page turning (quiet white noise burst)
+      if (Math.random() < 0.3) {
+        try {
+          let ctx = getAudioCtx();
+          let buf = ctx.createBuffer(1, ctx.sampleRate * 0.05, ctx.sampleRate);
+          let data = buf.getChannelData(0);
+          for (let i = 0; i < data.length; i++) data[i] = (Math.random() - 0.5) * 0.02;
+          let src = ctx.createBufferSource();
+          src.buffer = buf;
+          src.connect(ctx.destination);
+          src.start();
+        } catch(e) {}
+      }
+    }
+  }, 2000);
+}
+
+// ===== RELATIONSHIP PANEL IN STATS =====
+let _origRenderStats = renderStats;
+renderStats = function() {
+  _origRenderStats();
+  let body = document.getElementById('stats-body');
+
+  body.innerHTML += '<hr style="border-color:var(--panel-border);margin:10px 0"><div style="color:var(--gold);font-size:13px;margin-bottom:4px">Relationships:</div>';
+  NPCS.forEach(npc => {
+    let rel = STATE.relationships[npc.id] || 0;
+    let relLevel = getRelationshipLevel(npc.id);
+    let relColor = getRelationshipColor(npc.id);
+    body.innerHTML += `<div style="display:flex;justify-content:space-between;font-size:12px;padding:2px 0;border-bottom:1px solid #ffffff0a">
+      <span style="color:${npc.sprite}">${npc.name.split(' ')[0]}</span>
+      <span style="color:${relColor}">${relLevel} (${rel})</span>
+    </div>`;
+  });
+};
+
+// Start ambient sounds when game begins
+let _origStartGameFromLogin = startGameFromLogin;
+startGameFromLogin = function() {
+  _origStartGameFromLogin();
+  startAmbientSounds();
+};
+
+// ===== SECRET DISCOVERY SYSTEM =====
+const SECRETS = [
+  {id:'secret_wall_west',x:4,y:22,discovered:false,desc:'A secret passage behind the west wall!',reward:{gold:30,xp:50}},
+  {id:'secret_wall_east',x:55,y:22,discovered:false,desc:'A hidden alcove in the east wall!',reward:{gold:25,xp:40}},
+  {id:'secret_library',x:10,y:46,discovered:false,desc:'A hidden compartment behind the bookshelves!',reward:{xp:60,item:{type:'ingredient',id:'moon_dew',qty:2}}},
+  {id:'secret_fountain',x:30,y:33,discovered:false,desc:'Something glimmers beneath the fountain!',reward:{gold:50,xp:30}},
+  {id:'secret_dormitory',x:28,y:44,discovered:false,desc:'A loose floorboard reveals a hidden stash!',reward:{gold:40,item:{type:'ingredient',id:'phoenix_feather',qty:1}}},
+];
+
+function checkSecretDiscovery() {
+  SECRETS.forEach(secret => {
+    if (STATE.secretsFound.includes(secret.id)) return;
+    let dist = Math.abs(STATE.playerX - secret.x) + Math.abs(STATE.playerY - secret.y);
+    if (dist <= 1) {
+      // Check if player has Reveal spell active or high enough luck
+      let canDiscover = getTotalStat('luck') > 10 || STATE.spellsLearned.includes('reveal');
+      if (canDiscover || Math.random() < 0.1) {
+        STATE.secretsFound.push(secret.id);
+        playSound('levelup');
+        showNotif('Secret discovered: ' + secret.desc, 3000);
+        if (secret.reward.gold) STATE.gold += secret.reward.gold;
+        if (secret.reward.xp) gainXP(secret.reward.xp);
+        if (secret.reward.item) addToInventory(secret.reward.item.type, secret.reward.item.id, secret.reward.item.qty);
+        updateHUD();
+        cloudSave();
+      }
+    }
+  });
+}
+
+// Check for secrets while moving
+let _origHandleMovement2 = handleMovement;
+handleMovement = function(timestamp) {
+  _origHandleMovement2(timestamp);
+  checkSecretDiscovery();
+};
+
+// ===== DARK CREATURE ENCOUNTERS (for quest 5) =====
+const DARK_CREATURES = [
+  {name:'Shadow Wisp',level:3,hp:30,maxHp:30,mp:20,power:6,defense:2,speed:8,spells:['magic_missile'],sprite:'#440044'},
+  {name:'Phantom Hound',level:5,hp:50,maxHp:50,mp:25,power:10,defense:4,speed:10,spells:['shadow_bolt','magic_missile'],sprite:'#330033'},
+  {name:'Wraith Knight',level:8,hp:80,maxHp:80,mp:40,power:15,defense:8,speed:7,spells:['shadow_bolt','shield_charm','magic_missile'],sprite:'#550055'},
+  {name:'Dark Specter',level:12,hp:120,maxHp:120,mp:60,power:22,defense:12,speed:9,spells:['shadow_bolt','counter_spell','weaken'],sprite:'#660066'},
+  {name:'Abyssal Horror',level:18,hp:200,maxHp:200,mp:80,power:30,defense:18,speed:6,spells:['shadow_bolt','meteor','arcane_barrier'],sprite:'#770044'},
+];
+
+function getRandomDarkCreature() {
+  let maxIdx = Math.min(DARK_CREATURES.length - 1, Math.floor(STATE.level / 5));
+  let creatures = DARK_CREATURES.slice(0, maxIdx + 1);
+  let creature = {...creatures[Math.floor(Math.random() * creatures.length)]};
+  // Scale to player level
+  let scaleFactor = 1 + (STATE.level - creature.level) * 0.1;
+  creature.hp = Math.floor(creature.hp * scaleFactor);
+  creature.maxHp = creature.hp;
+  creature.power = Math.floor(creature.power * scaleFactor);
+  creature.defense = Math.floor(creature.defense * scaleFactor);
+  return creature;
+}
+
+// ===== NIGHT EXPLORATION — Special events at night =====
+function checkNightEvents() {
+  if (STATE.period !== 3) return;
+  if (Math.random() < 0.05) {
+    let events = [
+      "You hear strange noises coming from the Forbidden Tower...",
+      "A ghostly figure drifts through the corridor and vanishes through a wall.",
+      "The moonlight through the window reveals hidden runes on the floor!",
+      "You spot a dark figure sneaking toward the library. Suspicious...",
+      "An owl delivers a mysterious scroll to your windowsill.",
+    ];
+    showNotif(events[Math.floor(Math.random() * events.length)], 3000);
+  }
+}
+
+// ===== DAILY TIPS ON NEW DAY =====
+const DAILY_TIPS = [
+  "Tip: Combine spells in duels for combo attacks! Try Fire + Wind.",
+  "Tip: Visit the library to find rare spell scrolls.",
+  "Tip: Higher relationship with NPCs unlocks secret hints.",
+  "Tip: Explore every corner — hidden secrets await!",
+  "Tip: Potion brewing quality depends on your Wisdom stat.",
+  "Tip: The Forbidden Tower unlocks at Level 15.",
+  "Tip: Different houses have different combat bonuses.",
+  "Tip: Check the Artifact Vault for equipment upgrades.",
+  "Tip: Attend each class at least once per day for maximum XP.",
+  "Tip: Side quests refresh each day — check the quest log!",
+];
+
+let _origAdvancePeriod2 = advancePeriod;
+advancePeriod = function() {
+  _origAdvancePeriod2();
+  if (STATE.period === 0) {
+    // New day tip
+    setTimeout(() => {
+      showNotif(DAILY_TIPS[STATE.day % DAILY_TIPS.length], 3500);
+    }, 2000);
+  }
+  checkNightEvents();
+};
+
+// ===== KEYBOARD SHORTCUT HELP =====
+// Press ? or / to see controls
+document.addEventListener('keydown', e => {
+  if ((e.key === '?' || e.key === '/') && gameStarted && !isAnyPanelOpen() && !duelActive) {
+    showDialog('Controls', `
+<b>Movement:</b> WASD or Arrow Keys<br>
+<b>Interact:</b> E<br>
+<b>Inventory:</b> I<br>
+<b>Spellbook:</b> P<br>
+<b>Quests:</b> Q<br>
+<b>Map:</b> M<br>
+<b>Stats:</b> C<br>
+<b>House Rankings:</b> H<br>
+<b>Close Panels:</b> Escape<br>
+<b>Help:</b> ? or /<br>
+<br>
+<span style="color:var(--text-dim)">Walk near NPCs or rooms and press E to interact.</span>
+    `, [{text:'Got it!', action:closeDialog}]);
+  }
+});
+
+// Prevent default for game keys
+window.addEventListener('keydown', e => {
+  if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key) && gameStarted) {
+    e.preventDefault();
+  }
+});
+
+</script>
+</body>
+</html>
